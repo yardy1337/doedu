@@ -90,7 +90,10 @@ export async function searchRoutes(fromCode: string, toCode: string, date: strin
   }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(body.error ?? 'Сервис расписаний временно недоступен. Попробуйте позже.', res.status);
-  return { routes: body.routes ?? [], meta: body.meta };
+  return {
+    routes: body.routes ?? [],
+    meta: { date, ...body.meta, from: body.meta?.from ?? { code: fromCode, title: '' }, to: body.meta?.to ?? { code: toCode, title: '' } },
+  };
 }
 
 // ─── Аккаунт (только Yandex Cloud: данные хранятся в России) ────────────────

@@ -39,6 +39,8 @@ export default function App() {
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }));
     try {
       const data = await searchRoutes(v.fromCode, v.toCode, v.date, c.signal);
+      data.meta.from.title ||= v.from;
+      data.meta.to.title ||= v.to;
       if (c.signal.aborted) return;
       setState({ kind: 'ok', data, q: { from: v.from, to: v.to, date: v.date } });
       countSearch(data.meta.from.title, data.meta.to.title);
