@@ -1,0 +1,33 @@
+{
+  "name": "doedu-site",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && node scripts/build-routes.mjs",
+    "preview": "vite preview",
+    "test": "BASE=/new/ npm run build && echo ok",
+    "release:test": "BASE=/new/ NOINDEX=1 npm run build && rm -rf ../new && cp -r dist ../new"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.2.8",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "ogl": "^1.0.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
+    "typescript": "~5.6",
+    "vite": "^5.4.21"
+  }
+}
