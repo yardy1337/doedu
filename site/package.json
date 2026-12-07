@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build && node scripts/build-routes.mjs",
     "preview": "vite preview",
     "test": "BASE=/new/ npm run build && echo ok",
+    "release": "npm run build && node scripts/release.mjs",
     "release:test": "BASE=/new/ NOINDEX=1 npm run build && rm -rf ../new && cp -r dist ../new"
   },
   "dependencies": {

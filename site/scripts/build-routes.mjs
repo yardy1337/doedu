@@ -5,7 +5,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(here, '..', '..');
+// Тексты страниц — из сохранённых HTML старого сайта (site/source), чтобы пересборка не читала уже новые страницы
+const SRC = join(here, '..', 'source');
 const DIST = join(here, '..', 'dist');
 const BASE = process.env.BASE || '/';
 const NOINDEX = process.env.NOINDEX === '1';
@@ -61,7 +62,7 @@ function parse(file) {
 }
 
 let n = 0;
-const routesDir = join(ROOT, 'routes');
+const routesDir = join(SRC, 'routes');
 for (const slug of readdirSync(routesDir)) {
   const f = join(routesDir, slug, 'index.html');
   if (!existsSync(f)) continue;
@@ -71,6 +72,6 @@ for (const slug of readdirSync(routesDir)) {
 }
 const list = parse(join(routesDir, 'index.html'));
 write('routes', page({ ...list, path: '/routes/' }));
-const privacy = parse(join(ROOT, 'privacy', 'index.html'));
+const privacy = parse(join(SRC, 'privacy', 'index.html'));
 write('privacy', page({ ...privacy, path: '/privacy/', index: false }));
 console.log(`Статические страницы: ${n} направлений + список + политика (css: ${css})`);
