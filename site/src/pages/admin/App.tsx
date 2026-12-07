@@ -285,7 +285,7 @@ function KeysTab() {
         <Box title="О чём сообщать в Telegram">
           {([['register', 'Новая регистрация (без почты и имени — только общее число)'], ['rasp', 'Ключ Яндекс Расписаний перестал работать (не чаще раза в 6 часов)']] as const).map(([k, label]) => (
             <label key={k} className="flex items-center gap-2.5 py-1.5 text-[14px] text-night">
-              <input type="checkbox" checked={data.notify[k]} onChange={(e) => setNotify(k, e.target.checked)} className="h-[18px] w-[18px] accent-[#4C5BF0]" />{label}
+              <input type="checkbox" checked={data.notify[k]} onChange={(e) => setNotify(k, e.target.checked)} className="h-[18px] w-[18px] accent-[#0F5C4E]" />{label}
             </label>
           ))}
         </Box>

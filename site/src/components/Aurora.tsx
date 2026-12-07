@@ -3,7 +3,7 @@ import { Mesh, Program, Renderer, Triangle } from 'ogl';
 
 // «Рассветная лента»: шесть пастельных цветов, растянутых вдоль горизонта и размытых шумом.
 // Шум, шейдер и компонент написаны с нуля для «Доеду».
-const RAMP = ['#FFE3A3', '#FFB08F', '#F7A1C4', '#A9A2FF', '#93D5F5', '#A6E8CF'];
+const RAMP = ['#F2DDB0', '#F2C98B', '#E8B89A', '#9CC9B4', '#B7D9D0', '#CFE3D4'];
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 const VERT = `attribute vec2 position; attribute vec2 uv; varying vec2 vUv;
@@ -54,14 +54,14 @@ void main(){
 }`;
 
 const FALLBACK: React.CSSProperties = {
-  backgroundColor: '#FFF1E2',
+  backgroundColor: '#F1E3C6',
   backgroundImage: [
     'linear-gradient(90deg, rgba(255,255,255,0.3), transparent 60%)',
-    'radial-gradient(55% 65% at 15% 80%, #FFE3A3 0%, transparent 62%)',
-    'radial-gradient(50% 60% at 40% 55%, #FFB08F 0%, transparent 60%)',
-    'radial-gradient(50% 60% at 62% 30%, #F7A1C4 0%, transparent 60%)',
-    'radial-gradient(55% 65% at 85% 20%, #A9A2FF 0%, transparent 62%)',
-    'radial-gradient(45% 55% at 92% 75%, #93D5F5 0%, transparent 60%)',
+    'radial-gradient(55% 65% at 15% 80%, #F2DDB0 0%, transparent 62%)',
+    'radial-gradient(50% 60% at 40% 55%, #F2C98B 0%, transparent 60%)',
+    'radial-gradient(50% 60% at 62% 30%, #E8B89A 0%, transparent 60%)',
+    'radial-gradient(55% 65% at 85% 20%, #9CC9B4 0%, transparent 62%)',
+    'radial-gradient(45% 55% at 92% 75%, #B7D9D0 0%, transparent 60%)',
   ].join(', '),
 };
 

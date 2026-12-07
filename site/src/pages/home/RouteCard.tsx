@@ -8,9 +8,9 @@ import { useToast } from '../../components/Toast';
 import { href } from '../../lib/paths';
 
 export const MODE: Record<Mode, { label: string; Icon: typeof Plane; tint: string }> = {
-  air: { label: 'Самолёт', Icon: Plane, tint: 'bg-[#EEEBFF] text-[#4C3FD9]' },
-  train: { label: 'Поезд', Icon: TrainFront, tint: 'bg-[#FFEDE4] text-[#B4471B]' },
-  bus: { label: 'Автобус', Icon: Bus, tint: 'bg-[#E2F4FB] text-[#17698E]' },
+  air: { label: 'Самолёт', Icon: Plane, tint: 'bg-[#E1EDE5] text-[#0F5C4E]' },
+  train: { label: 'Поезд', Icon: TrainFront, tint: 'bg-[#F6E2D3] text-[#A4501F]' },
+  bus: { label: 'Автобус', Icon: Bus, tint: 'bg-[#E4ECEF] text-[#2F5F73]' },
 };
 export type Badge = 'optimal' | 'fastest' | 'cheapest';
 const BADGE: Record<Badge, string> = { optimal: 'Оптимальный', fastest: 'Самый быстрый', cheapest: 'Самый дешёвый' };
@@ -122,7 +122,7 @@ export function RouteCard({ r, badges, search, delay = 0 }: { r: Route; badges: 
             <p className="num font-head text-[22px] font-extrabold text-night">{price(r.price, r.priceStatus)}</p>
             <p className="text-[11.5px] text-dim">{r.priceStatus === 'exact' ? 'за весь путь' : r.priceStatus === 'none' ? 'цена у перевозчиков' : 'ориентировочно'}</p>
             <button type="button" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Убрать из избранного' : 'Добавить в избранное'}
-              className={`mt-2 inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 transition ${fav ? 'bg-rose/25 text-[#C2185B] ring-rose' : 'bg-card text-dim ring-rule hover:text-night'}`}>
+              className={`mt-2 inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 transition ${fav ? 'bg-rose/25 text-[#B4432A] ring-rose' : 'bg-card text-dim ring-rule hover:text-night'}`}>
               <Heart size={16} fill={fav ? 'currentColor' : 'none'} />
             </button>
           </div>

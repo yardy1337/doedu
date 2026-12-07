@@ -77,19 +77,19 @@ export function Results({ data, search }: { data: SearchResult; search: SearchQu
         </div>
       </fieldset>
       <label className="flex items-center gap-2.5 text-[14px] font-medium text-night">
-        <input type="checkbox" checked={f.direct} onChange={(e) => setF({ ...f, direct: e.target.checked })} className="h-[18px] w-[18px] accent-[#4C5BF0]" />
+        <input type="checkbox" checked={f.direct} onChange={(e) => setF({ ...f, direct: e.target.checked })} className="h-[18px] w-[18px] accent-[#0F5C4E]" />
         Без пересадок
       </label>
       {limits.price > 0 && (
         <div>
           <label htmlFor="f-price" className="label flex justify-between">Цена до <span className="num font-normal text-dim">{money(f.maxPrice)}</span></label>
-          <input id="f-price" type="range" min={0} max={limits.price} step={500} value={f.maxPrice} onChange={(e) => setF({ ...f, maxPrice: +e.target.value })} className="w-full accent-[#4C5BF0]" />
+          <input id="f-price" type="range" min={0} max={limits.price} step={500} value={f.maxPrice} onChange={(e) => setF({ ...f, maxPrice: +e.target.value })} className="w-full accent-[#0F5C4E]" />
         </div>
       )}
       {limits.dur > 0 && (
         <div>
           <label htmlFor="f-dur" className="label flex justify-between">В пути до <span className="num font-normal text-dim">{duration(f.maxDuration)}</span></label>
-          <input id="f-dur" type="range" min={60} max={limits.dur} step={30} value={f.maxDuration} onChange={(e) => setF({ ...f, maxDuration: +e.target.value })} className="w-full accent-[#4C5BF0]" />
+          <input id="f-dur" type="range" min={60} max={limits.dur} step={30} value={f.maxDuration} onChange={(e) => setF({ ...f, maxDuration: +e.target.value })} className="w-full accent-[#0F5C4E]" />
         </div>
       )}
       <fieldset>

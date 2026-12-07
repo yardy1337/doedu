@@ -36,7 +36,7 @@ export function Header({ onHome = false, solid = false }: { onHome?: boolean; so
   const bg = solid || scrolled || open;
   const accountLabel = user ? user.name || 'Кабинет' : 'Войти';
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${bg ? 'bg-paper/80 shadow-[0_1px_0_rgba(18,26,43,0.07)] backdrop-blur-xl' : ''}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${bg ? 'bg-paper/80 shadow-[0_1px_0_rgba(16,40,36,0.07)] backdrop-blur-xl' : ''}`}>
       <div className="mx-auto flex h-[68px] max-w-page items-center justify-between px-5">
         <Logo />
         <nav aria-label="Разделы" className="hidden items-center gap-7 md:flex">
