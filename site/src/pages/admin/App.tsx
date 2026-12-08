@@ -25,7 +25,7 @@ function useLoad<T>(fn: () => Promise<T>) {
   useEffect(load, [load]);
   return { data, error, load, setData };
 }
-const Err = ({ text }: { text: string }) => (text ? <p role="alert" className="rounded-xl bg-stop-soft px-3 py-2.5 text-[14px] text-[#9E1F25]">{text}</p> : null);
+const Err = ({ text }: { text: string }) => (text ? <p role="alert" className="rounded-xl bg-stop-soft px-3 py-2.5 text-[14px] text-stop">{text}</p> : null);
 
 // ─── Обзор ──────────────────────────────────────────────────────────────────
 type Stats = {
@@ -42,7 +42,7 @@ function Bars({ data, label }: { data: { day: string; n: number }[]; label: stri
       <div className="flex h-28 items-end gap-[3px]" role="img" aria-label={`${label}: ${n(total)} за 30 дней`}>
         {data.map((d) => (
           <div key={d.day} title={`${d.day}: ${d.n}`} className="group relative flex-1 rounded-t-[4px] bg-sky/80 transition hover:bg-night" style={{ height: `${Math.max(2, (d.n / max) * 100)}%` }}>
-            <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-night px-1.5 py-0.5 text-[11px] text-white group-hover:block">{d.day.slice(5)} · {d.n}</span>
+            <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-night px-1.5 py-0.5 text-[11px] text-paper group-hover:block">{d.day.slice(5)} · {d.n}</span>
           </div>
         ))}
       </div>
@@ -142,7 +142,7 @@ function UsersTab() {
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" onClick={() => action(u, u.blocked ? 'unblock' : 'block')} className="btn-line h-8 px-3 text-[12.5px]">{u.blocked ? 'Разблокировать' : 'Заблокировать'}</button>
                 <button type="button" onClick={() => action(u, 'logout')} className="btn-line h-8 px-3 text-[12.5px]">Завершить входы</button>
-                <button type="button" onClick={() => action(u, 'delete')} className="btn h-8 border border-stop/40 px-3 text-[12.5px] text-stop hover:bg-stop hover:text-white">Удалить</button>
+                <button type="button" onClick={() => action(u, 'delete')} className="btn h-8 border border-stop/40 px-3 text-[12.5px] text-stop hover:bg-stop hover:text-paper">Удалить</button>
               </div>
             )}
           </li>
@@ -175,7 +175,7 @@ function AnnouncementTab() {
       <textarea className="field mt-3 h-28 py-3" maxLength={280} value={text} onChange={(e) => setText(e.target.value)} aria-label="Текст объявления" placeholder="Например: теперь ищем и автобусы по всей России" />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {(['info', 'warning'] as const).map((l) => (
-          <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} className={`h-9 rounded-full px-3.5 text-[13px] font-semibold ring-1 ${level === l ? 'bg-night text-white ring-night' : 'ring-rule'}`}>{l === 'info' ? 'Обычное' : 'Важное / сбой'}</button>
+          <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} className={`h-9 rounded-full px-3.5 text-[13px] font-semibold ring-1 ${level === l ? 'bg-night text-paper ring-night' : 'ring-rule'}`}>{l === 'info' ? 'Обычное' : 'Важное / сбой'}</button>
         ))}
         <span className="flex-1" />
         {data?.announcement && <button type="button" onClick={() => save('')} className="btn-line h-10 px-4 text-[14px]">Снять</button>}
@@ -247,7 +247,7 @@ function KeyRow({ k, onSaved }: { k: Key; onSaved: (keys: Key[]) => void }) {
         </form>
       )}
       {secret && (
-        <div className="mt-3 rounded-xl2 bg-warn-soft p-4 text-[13.5px] text-[#6B4400]">
+        <div className="mt-3 rounded-xl2 bg-warn-soft p-4 text-[13.5px] text-warn">
           <p>Секрет показывается один раз — сразу вставьте его в Cloudflare: Workers → doedu-api → Settings → Variables and Secrets → Add, тип Secret, Key: <b>INTERNAL_SECRET</b>.</p>
           <code className="mt-2 block break-all rounded-lg bg-card p-2 text-[12.5px] text-night">{secret}</code>
           <button type="button" onClick={() => setSecret('')} className="mt-2 font-semibold underline">Я вставил — скрыть</button>
@@ -285,7 +285,7 @@ function KeysTab() {
         <Box title="О чём сообщать в Telegram">
           {([['register', 'Новая регистрация (без почты и имени — только общее число)'], ['rasp', 'Ключ Яндекс Расписаний перестал работать (не чаще раза в 6 часов)']] as const).map(([k, label]) => (
             <label key={k} className="flex items-center gap-2.5 py-1.5 text-[14px] text-night">
-              <input type="checkbox" checked={data.notify[k]} onChange={(e) => setNotify(k, e.target.checked)} className="h-[18px] w-[18px] accent-[#0F5C4E]" />{label}
+              <input type="checkbox" checked={data.notify[k]} onChange={(e) => setNotify(k, e.target.checked)} className="h-[18px] w-[18px] accent-sky" />{label}
             </label>
           ))}
         </Box>
@@ -367,7 +367,7 @@ export default function App() {
       <div role="tablist" aria-label="Разделы кабинета" className="-mx-5 mb-5 flex gap-1.5 overflow-x-auto px-5 pb-1">
         {TABS.map((t) => (
           <button key={t.key} role="tab" type="button" aria-selected={tab === t.key} onClick={() => { setTab(t.key); history.replaceState(null, '', `#${t.key}`); }}
-            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 ${tab === t.key ? 'bg-night text-white ring-night' : 'bg-card text-text ring-rule'}`}>
+            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 ${tab === t.key ? 'bg-night text-paper ring-night' : 'bg-card text-text ring-rule'}`}>
             <t.Icon size={16} />{t.label}
           </button>
         ))}

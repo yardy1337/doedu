@@ -69,7 +69,7 @@ export function Results({ data, search }: { data: SearchResult; search: SearchQu
             const on = f.modes[m];
             return (
               <button key={m} type="button" aria-pressed={on} onClick={() => setF({ ...f, modes: { ...f.modes, [m]: !on } })}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 transition ${on ? 'bg-night text-white ring-night' : 'bg-card text-dim ring-rule'}`}>
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 transition ${on ? 'bg-night text-paper ring-night' : 'bg-card text-dim ring-rule'}`}>
                 <Icon size={14} />{label}
               </button>
             );
@@ -77,19 +77,19 @@ export function Results({ data, search }: { data: SearchResult; search: SearchQu
         </div>
       </fieldset>
       <label className="flex items-center gap-2.5 text-[14px] font-medium text-night">
-        <input type="checkbox" checked={f.direct} onChange={(e) => setF({ ...f, direct: e.target.checked })} className="h-[18px] w-[18px] accent-[#0F5C4E]" />
+        <input type="checkbox" checked={f.direct} onChange={(e) => setF({ ...f, direct: e.target.checked })} className="h-[18px] w-[18px] accent-sky" />
         Без пересадок
       </label>
       {limits.price > 0 && (
         <div>
           <label htmlFor="f-price" className="label flex justify-between">Цена до <span className="num font-normal text-dim">{money(f.maxPrice)}</span></label>
-          <input id="f-price" type="range" min={0} max={limits.price} step={500} value={f.maxPrice} onChange={(e) => setF({ ...f, maxPrice: +e.target.value })} className="w-full accent-[#0F5C4E]" />
+          <input id="f-price" type="range" min={0} max={limits.price} step={500} value={f.maxPrice} onChange={(e) => setF({ ...f, maxPrice: +e.target.value })} className="w-full accent-sky" />
         </div>
       )}
       {limits.dur > 0 && (
         <div>
           <label htmlFor="f-dur" className="label flex justify-between">В пути до <span className="num font-normal text-dim">{duration(f.maxDuration)}</span></label>
-          <input id="f-dur" type="range" min={60} max={limits.dur} step={30} value={f.maxDuration} onChange={(e) => setF({ ...f, maxDuration: +e.target.value })} className="w-full accent-[#0F5C4E]" />
+          <input id="f-dur" type="range" min={60} max={limits.dur} step={30} value={f.maxDuration} onChange={(e) => setF({ ...f, maxDuration: +e.target.value })} className="w-full accent-sky" />
         </div>
       )}
       <fieldset>
@@ -123,7 +123,7 @@ export function Results({ data, search }: { data: SearchResult; search: SearchQu
             <div role="radiogroup" aria-label="Сортировка" className="flex rounded-full bg-card p-1 ring-1 ring-rule">
               {(['optimal', 'fastest', 'cheapest'] as Sort[]).map((s) => (
                 <button key={s} type="button" role="radio" aria-checked={sort === s} onClick={() => setSort(s)}
-                  className={`h-8 rounded-full px-3 text-[13px] font-semibold ${sort === s ? 'bg-night text-white' : 'text-text'}`}>
+                  className={`h-8 rounded-full px-3 text-[13px] font-semibold ${sort === s ? 'bg-night text-paper' : 'text-text'}`}>
                   {{ optimal: 'Оптимально', fastest: 'Быстрее', cheapest: 'Дешевле' }[s]}
                 </button>
               ))}
@@ -134,12 +134,12 @@ export function Results({ data, search }: { data: SearchResult; search: SearchQu
         </div>
         {showFilters && <div className="card mb-4 p-5 lg:hidden">{filterPanel}</div>}
         {data.meta.notice && (
-          <p className="mb-4 flex gap-2 rounded-xl2 bg-warn-soft px-4 py-3 text-[14px] text-[#6B4400]"><AlertCircle size={17} className="mt-0.5 shrink-0" />{data.meta.notice}</p>
+          <p className="mb-4 flex gap-2 rounded-xl2 bg-warn-soft px-4 py-3 text-[14px] text-warn"><AlertCircle size={17} className="mt-0.5 shrink-0" />{data.meta.notice}</p>
         )}
         {data.meta.blablacarUrl && (
           <a href={data.meta.blablacarUrl} target="_blank" rel="noopener noreferrer"
             className="card mb-4 flex items-center gap-3 px-4 py-3 transition hover:shadow-float">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint/40 text-[#0E6B4C]"><Car size={18} /></span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint/40 text-go"><Car size={18} /></span>
             <span className="text-[14px]"><b className="text-night">Попутчики BlaBlaCar</b> <span className="text-dim">· поездки {data.meta.from.title} → {data.meta.to.title} на сайте BlaBlaCar</span></span>
           </a>
         )}

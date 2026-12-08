@@ -35,7 +35,7 @@ export function SearchForm({ value: v, onChange, onSubmit, busy }: Props) {
         <CityField label="Откуда" value={v.from} error={errs.from} onChange={(from, fromCode) => onChange({ ...v, from, fromCode })} />
         <button type="button" aria-label="Поменять местами"
           onClick={() => onChange({ ...v, from: v.to, to: v.from, fromCode: v.toCode, toCode: v.fromCode })}
-          className="mx-auto -my-4 z-10 flex h-10 w-10 rotate-90 items-center justify-center rounded-full bg-card text-night shadow-soft ring-1 ring-rule transition hover:bg-night hover:text-white lg:my-3 lg:rotate-0">
+          className="mx-auto -my-4 z-10 flex h-10 w-10 rotate-90 items-center justify-center rounded-full bg-card text-night shadow-soft ring-1 ring-rule transition hover:bg-night hover:text-paper lg:my-3 lg:rotate-0">
           <ArrowLeftRight size={17} />
         </button>
         <CityField label="Куда" value={v.to} error={errs.to} onChange={(to, toCode) => onChange({ ...v, to, toCode })} />
@@ -55,7 +55,7 @@ export function SearchForm({ value: v, onChange, onSubmit, busy }: Props) {
         <span className="mr-1 text-[12.5px] font-medium text-dim">Часто ищут:</span>
         {POPULAR.map(([a, b]) => (
           <button key={a + b} type="button" onClick={() => { const n = { ...v, from: a, to: b, fromCode: undefined, toCode: undefined }; onChange(n); void submit(undefined, n); }}
-            className="rounded-full bg-white/70 px-3 py-1.5 text-[12.5px] font-semibold text-text ring-1 ring-rule transition hover:text-night hover:ring-night/30">
+            className="rounded-full bg-card/70 px-3 py-1.5 text-[12.5px] font-semibold text-text ring-1 ring-rule transition hover:text-night hover:ring-night/30">
             {a} → {b}
           </button>
         ))}

@@ -18,7 +18,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g
 // внутренние ссылки старых страниц (/routes/…, /?from=…, /privacy/) → от базы нового сайта
 const relink = (html) => html.replace(/href="\/(?!\/)/g, `href="${BASE}`);
 
-const mark = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F2C98B"/><stop offset=".5" stop-color="#E8B89A"/><stop offset="1" stop-color="#9CC9B4"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#102824"/><path d="M8.5 21.5 13 13.5l6 5 4.5-8" stroke="url(#dm)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="8.5" cy="21.5" r="2.3" fill="#fff"/><circle cx="23.5" cy="10.5" r="2.3" fill="#CFE3D4"/></svg>`;
+const mark = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6FE0B4"/><stop offset=".5" stop-color="#1E8A7A"/><stop offset="1" stop-color="#9B6BE0"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#123350"/><path d="M8.5 21.5 13 13.5l6 5 4.5-8" stroke="url(#dm)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="8.5" cy="21.5" r="2.3" fill="#fff"/><circle cx="23.5" cy="10.5" r="2.3" fill="#DDFFF2"/></svg>`;
 const header = `<header class="absolute inset-x-0 top-0 z-50"><div class="mx-auto flex h-[68px] max-w-page items-center justify-between px-5">
 <a href="${BASE}" class="inline-flex items-center gap-2.5" aria-label="Доеду — на главную">${mark}<span class="font-head text-[21px] font-extrabold tracking-[-0.03em] text-night">доеду</span></a>
 <nav aria-label="Разделы" class="flex items-center gap-2"><a href="${BASE}routes/" class="hidden px-3 text-[15px] font-medium text-text hover:text-night sm:inline">Направления</a><a href="${BASE}#search" class="btn-dark h-10 px-4 text-[14px]">Найти маршрут</a></nav></div></header>`;
@@ -30,7 +30,7 @@ function page({ title, description, path, head, body, index = true }) {
   const robots = NOINDEX || !index ? '<meta name="robots" content="noindex">' : '';
   const canon = index ? `<link rel="canonical" href="${SITE}${path}"><meta property="og:url" content="${SITE}${path}">` : '';
   return `<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F6F0E4">${robots}
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1326">${robots}
 <title>${esc(title)}</title>${description ? `<meta name="description" content="${esc(description)}"><meta property="og:description" content="${esc(description)}">` : ''}
 <meta property="og:title" content="${esc(title)}">${canon}<meta property="og:image" content="${SITE}/og.png"><meta property="og:locale" content="ru_RU">
 <link rel="icon" type="image/svg+xml" href="${BASE}favicon.svg"><link rel="stylesheet" href="${BASE}assets/${css}"></head>

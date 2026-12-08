@@ -21,7 +21,7 @@ export function How() {
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <motion.div key={s.n} {...appear} transition={{ ...appear.transition, delay: i * 0.08 }} className="card relative overflow-hidden p-7">
-              <span className="font-head text-[64px] font-extrabold leading-none text-transparent [-webkit-text-stroke:1.5px_#D6CBB3]">{s.n}</span>
+              <span className="font-head text-[64px] font-extrabold leading-none text-transparent [-webkit-text-stroke:1.5px_rgb(var(--c-rule))]">{s.n}</span>
               <h3 className="mt-4 font-head text-[20px] font-bold text-night">{s.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-text">{s.text}</p>
             </motion.div>
@@ -153,7 +153,7 @@ export function Faq() {
 export function Closing() {
   return (
     <section className="px-5 pb-20">
-      <motion.div {...appear} className="relative mx-auto flex min-h-[360px] max-w-page items-center justify-center overflow-hidden rounded-big bg-white/35 text-center ring-1 ring-white/60 backdrop-blur-md">
+      <motion.div {...appear} className="relative mx-auto flex min-h-[360px] max-w-page items-center justify-center overflow-hidden rounded-big bg-card/40 text-center ring-1 ring-rule backdrop-blur-md">
         <div className="relative px-6 py-14">
           <h2 className="mx-auto max-w-[680px] font-head text-[clamp(32px,4.4vw,56px)] font-extrabold leading-[1.05] tracking-[-0.03em] text-night">Куда поедем в этот раз?</h2>
           <p className="mx-auto mt-4 max-w-[460px] text-[16.5px] text-text">Маршрут из всех видов транспорта — за пару секунд.</p>

@@ -22,7 +22,7 @@ export function Announcement() {
     setA(null);
   };
   return (
-    <div role="status" className={`fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[640px] items-start gap-3 rounded-xl2 px-4 py-3 text-[14px] shadow-float ring-1 sm:bottom-5 ${a.level === 'warning' ? 'bg-warn-soft text-[#6B4400] ring-[#F2D58F]' : 'glass text-night'}`}>
+    <div role="status" className={`fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[640px] items-start gap-3 rounded-xl2 px-4 py-3 text-[14px] shadow-float ring-1 sm:bottom-5 ${a.level === 'warning' ? 'bg-warn-soft text-warn ring-warn/40' : 'glass text-night'}`}>
       <Megaphone size={18} className="mt-0.5 shrink-0" />
       <p className="flex-1 whitespace-pre-line">{a.text}</p>
       <button type="button" onClick={close} aria-label="Скрыть объявление" className="rounded-full p-0.5 opacity-70 hover:opacity-100"><X size={16} /></button>

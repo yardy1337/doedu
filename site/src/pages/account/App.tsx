@@ -56,14 +56,14 @@ function Auth({ onDone }: { onDone: (u: User) => void }) {
           <input id="pw" type="password" required minLength={mode === 'register' ? 10 : 1} className="field" value={password} onChange={(e) => setPassword(e.target.value)}
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'register' ? 'Минимум 10 символов' : ''} />
         </div>
-        <label className="flex items-center gap-2.5 text-[14px] text-text"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-[18px] w-[18px] accent-[#0F5C4E]" />Запомнить меня на этом устройстве</label>
+        <label className="flex items-center gap-2.5 text-[14px] text-text"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-[18px] w-[18px] accent-sky" />Запомнить меня на этом устройстве</label>
         {mode === 'register' && (
           <label className="flex items-start gap-2.5 text-[14px] text-text">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#0F5C4E]" />
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-sky" />
             <span>Согласен на обработку персональных данных по <a href={href('privacy/')} target="_blank" className="font-semibold text-sky hover:underline">политике конфиденциальности</a></span>
           </label>
         )}
-        {error && <p role="alert" className="rounded-xl bg-stop-soft px-3 py-2.5 text-[14px] text-[#9E1F25]">{error}</p>}
+        {error && <p role="alert" className="rounded-xl bg-stop-soft px-3 py-2.5 text-[14px] text-stop">{error}</p>}
         <button type="submit" disabled={busy} className="btn-dark h-12 w-full text-[15.5px]">{busy ? 'Секунду…' : mode === 'login' ? 'Войти' : 'Создать аккаунт'}</button>
       </form>
     </div>
@@ -129,7 +129,7 @@ function Profile({ user }: { user: User }) {
         </div>
       </div>
 
-      <Panel title={`Избранные маршруты · ${favorites.length}`} icon={<Heart size={18} className="text-[#B4432A]" />}>
+      <Panel title={`Избранные маршруты · ${favorites.length}`} icon={<Heart size={18} className="text-clay" />}>
         {favorites.length === 0 ? (
           <p className="text-[14.5px] text-text">Пока пусто. Нажмите ♡ на карточке маршрута в <a href={href('')} className="font-semibold text-sky hover:underline">поиске</a>, чтобы сохранить его здесь.</p>
         ) : (
@@ -152,7 +152,7 @@ function Profile({ user }: { user: User }) {
         <p className="text-[14.5px] text-text">Аккаунт и всё избранное удалятся без возможности восстановления. Для подтверждения введите пароль.</p>
         <form className="mt-3 flex flex-wrap gap-3" onSubmit={async (e) => { e.preventDefault(); if (confirm('Удалить аккаунт навсегда?') && (await act('del', () => api.deleteAccount(delPw), 'Аккаунт удалён.'))) setUser(null); }}>
           <input type="password" required className="field max-w-[280px]" placeholder="Пароль" aria-label="Пароль для удаления" autoComplete="current-password" value={delPw} onChange={(e) => setDelPw(e.target.value)} />
-          <button className="btn h-12 bg-stop px-5 text-[14.5px] text-white hover:bg-[#B92A31]">Удалить навсегда</button>
+          <button className="btn h-12 bg-stop px-5 text-[14.5px] text-paper hover:brightness-110">Удалить навсегда</button>
         </form>
         {note('del')}
       </Panel>
