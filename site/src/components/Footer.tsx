@@ -10,7 +10,7 @@ const COLS = [
 export function Footer() {
   const to = (p: string) => (p.startsWith('#') ? href('') + p : href(p));
   return (
-    <footer className="border-t border-rule bg-paper pb-10 pt-16">
+    <footer className="border-t border-rule bg-paper/80 backdrop-blur-md pb-10 pt-16">
       <div className="mx-auto max-w-page px-5">
         <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
           <div className="max-w-[320px]">

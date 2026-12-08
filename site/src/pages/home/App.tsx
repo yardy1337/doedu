@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'motion/react';
 import { RotateCcw } from 'lucide-react';
 import { Header } from '../../components/Header';
 import { Footer } from '../../components/Footer';
-import { Aurora } from '../../components/Aurora';
 import { Announcement } from '../../components/Announcement';
 import { SearchForm, type FormValue } from './SearchForm';
 import { Empty, Loading, Results } from './Results';
@@ -66,18 +65,14 @@ export default function App() {
       <Header onHome />
       <main>
         <section id="search" className="relative overflow-hidden pb-24 pt-[112px] md:pb-32 md:pt-[148px]">
-          <Aurora reduced={reduced} />
-          <svg className="absolute inset-x-0 bottom-0 h-[56px] w-full md:h-[110px]" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden>
-            <path d="M0 110 L0 70 Q 720 -20 1440 70 L1440 110 Z" fill="#F6F0E4" />
-          </svg>
           <div className="relative mx-auto max-w-page px-5">
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 rounded-full bg-white/60 px-3.5 py-1.5 text-[13px] font-semibold text-night ring-1 ring-white/80 backdrop-blur">
+              className="inline-flex items-center gap-2 rounded-full bg-card/60 px-3.5 py-1.5 text-[13px] font-semibold text-night ring-1 ring-rule backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-go" />Самолёт · поезд · автобус · попутка
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }}
               className="mt-5 max-w-[860px] font-head text-[clamp(40px,6.4vw,82px)] font-extrabold leading-[1.0] tracking-[-0.04em] text-night">
-              Доедем туда, куда <span className="text-clay">не летают напрямую.</span>
+              Доедем туда, куда <span className="text-[#8FF0C8]">не летают напрямую.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.16 }}
               className="mt-5 max-w-[580px] text-[18px] leading-relaxed text-text">
