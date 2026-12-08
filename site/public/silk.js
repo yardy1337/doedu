@@ -77,8 +77,9 @@
   var SEL = '.btn-dark,.cta,button[type=submit]';
   var hotEl = null;
   function aim(el) { var r = el.getBoundingClientRect(); b = toP(r.left + r.width / 2, r.top + r.height / 2); }
-  document.addEventListener('pointerover', function (e) { var el = e.target.closest && e.target.closest(SEL); if (el) { hotEl = el; aim(el); ht = 1; } });
-  document.addEventListener('pointerout', function (e) { var el = e.target.closest && e.target.closest(SEL); if (el && !el.contains(e.relatedTarget)) { hotEl = null; ht = 0; } });
+  // наведение — только для мыши: на телефоне касание при прокрутке «залипало» и ускоряло ткань
+  if (!touch) document.addEventListener('pointerover', function (e) { var el = e.target.closest && e.target.closest(SEL); if (el) { hotEl = el; aim(el); ht = 1; } });
+  if (!touch) document.addEventListener('pointerout', function (e) { var el = e.target.closest && e.target.closest(SEL); if (el && !el.contains(e.relatedTarget)) { hotEl = null; ht = 0; } });
   // волна только от настоящего клика (не от начала прокрутки) и не чаще раза в 0,6 с
   var lastWave = 0;
   document.addEventListener('click', function (e) {
@@ -87,7 +88,8 @@
     if (el) { lastWave = now; aim(el); pulse = 1; wave(b); if (touch) { ht = 1; setTimeout(function () { ht = 0; }, 1500); } return; }
     if (!touch && !(e.target.closest && e.target.closest('a,button,input,select,textarea,label,[role=button]'))) { lastWave = now; wave(toP(e.clientX, e.clientY)); }
   });
-  addEventListener('scroll', function () { if (hotEl) aim(hotEl); veil.style.opacity = Math.min(0.4, scrollY / 1600).toFixed(3); }, { passive: true });
+  // прокрутка шёлк не трогает: фон неподвижен относительно экрана, только подсветка кнопки следует за ней
+  addEventListener('scroll', function () { if (hotEl) aim(hotEl); }, { passive: true });
 
   var W = new Float32Array(16);
   function draw() {
@@ -104,7 +106,7 @@
       hv += (ht - hv) * Math.min(1, dt * 2.5); pulse = Math.max(0, pulse - dt * 0.7);
       m[0] += (mt[0] - m[0]) * Math.min(1, dt * 2.2); m[1] += (mt[1] - m[1]) * Math.min(1, dt * 2.2);
       waves.forEach(function (w) { w.a += dt; }); waves = waves.filter(function (w) { return w.a < 1.6; });
-      t += dt * (0.55 + hv * 1.4 + pulse * 1.6);
+      t += dt * (0.3 + hv * 1.0 + pulse * 1.2);
       draw();
     }
     requestAnimationFrame(loop);
