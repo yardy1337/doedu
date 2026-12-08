@@ -64,7 +64,7 @@ export default function App() {
     <>
       <Header onHome />
       <main>
-        <section id="search" className="relative overflow-hidden pb-24 pt-[112px] md:pb-32 md:pt-[148px]">
+        <section id="search" data-map="live" className="relative overflow-hidden pb-24 pt-[112px] md:pb-32 md:pt-[148px]">
           <div className="relative mx-auto max-w-page px-5">
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
               className="inline-flex items-center gap-2 rounded-full bg-card/60 px-3.5 py-1.5 text-[13px] font-semibold text-night ring-1 ring-rule backdrop-blur">
@@ -72,7 +72,7 @@ export default function App() {
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }}
               className="mt-5 max-w-[860px] font-head text-[clamp(40px,6.4vw,82px)] font-extrabold leading-[1.0] tracking-[-0.04em] text-night">
-              Доедем туда, куда <span className="text-[#8FF0C8]">не летают напрямую.</span>
+              Доедем туда, куда <span className="text-sky dark:text-[#8FF0C8]">не летают напрямую.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.16 }}
               className="mt-5 max-w-[580px] text-[18px] leading-relaxed text-text">
