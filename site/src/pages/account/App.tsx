@@ -165,7 +165,7 @@ export default function App() {
   return (
     <>
       <Header solid />
-      <main className="min-h-[70vh] bg-[radial-gradient(60%_40%_at_80%_0%,rgba(156,201,180,0.3),transparent),radial-gradient(50%_40%_at_10%_10%,rgba(242,201,139,0.3),transparent)] px-5 pb-20 pt-[116px]">
+      <main className="min-h-[70vh] px-5 pb-20 pt-[116px]">
         {user === undefined ? (
           <div className="mx-auto max-w-[440px] space-y-3"><div className="skeleton h-10 w-48 rounded-xl" /><div className="skeleton h-72 rounded-box" /></div>
         ) : user ? (

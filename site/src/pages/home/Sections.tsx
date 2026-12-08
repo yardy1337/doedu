@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Clock3, Globe2, Heart, Lock, Plus, Route as RouteIcon, ShieldCheck, Wallet } from 'lucide-react';
 import { href } from '../../lib/paths';
-import { Aurora } from '../../components/Aurora';
 
 const appear = { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.25 }, transition: { duration: 0.6, ease: [0.2, 0.9, 0.3, 1] as const } };
 
@@ -66,7 +65,7 @@ export function Perks() {
 export type Direction = { slug: string; from: string; to: string };
 export function Directions({ items }: { items: Direction[] }) {
   return (
-    <section id="directions" className="bg-haze py-20 md:py-28">
+    <section id="directions" className="bg-paper/45 py-20 md:py-28">
       <div className="mx-auto max-w-page px-5">
         <motion.div {...appear} className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[640px]">
@@ -152,11 +151,9 @@ export function Faq() {
 }
 
 export function Closing() {
-  const reduced = !!useReducedMotion();
   return (
     <section className="px-5 pb-20">
-      <motion.div {...appear} className="relative mx-auto flex min-h-[360px] max-w-page items-center justify-center overflow-hidden rounded-big text-center">
-        <Aurora seed={5} reduced={reduced} />
+      <motion.div {...appear} className="relative mx-auto flex min-h-[360px] max-w-page items-center justify-center overflow-hidden rounded-big bg-white/35 text-center ring-1 ring-white/60 backdrop-blur-md">
         <div className="relative px-6 py-14">
           <h2 className="mx-auto max-w-[680px] font-head text-[clamp(32px,4.4vw,56px)] font-extrabold leading-[1.05] tracking-[-0.03em] text-night">Куда поедем в этот раз?</h2>
           <p className="mx-auto mt-4 max-w-[460px] text-[16.5px] text-text">Маршрут из всех видов транспорта — за пару секунд.</p>
