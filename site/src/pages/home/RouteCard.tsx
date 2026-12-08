@@ -10,7 +10,7 @@ import { href } from '../../lib/paths';
 export const MODE: Record<Mode, { label: string; Icon: typeof Plane; tint: string }> = {
   air: { label: 'Самолёт', Icon: Plane, tint: 'bg-sky-soft text-sky' },
   train: { label: 'Поезд', Icon: TrainFront, tint: 'bg-clay-soft text-clay' },
-  bus: { label: 'Автобус', Icon: Bus, tint: 'bg-ice/15 text-ice' },
+  bus: { label: 'Автобус', Icon: Bus, tint: 'bg-[#E4ECEF] text-[#2F5F73]' },
 };
 export type Badge = 'optimal' | 'fastest' | 'cheapest';
 const BADGE: Record<Badge, string> = { optimal: 'Оптимальный', fastest: 'Самый быстрый', cheapest: 'Самый дешёвый' };

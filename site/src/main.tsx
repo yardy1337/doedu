@@ -5,16 +5,16 @@ import { StrictMode, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Shell } from './components/Shell';
 
-// Общий фон «жидкий шёлк» (public/silk.js) — один для всех страниц
-function silk() {
+// Рисунок рельефа в шапке главной (public/map.js)
+function map() {
   const s = document.createElement('script');
-  s.src = `${import.meta.env.BASE_URL}silk.js`;
+  s.src = `${import.meta.env.BASE_URL}map.js`;
   s.defer = true;
   document.head.append(s);
 }
 
 export function mount(App: ComponentType) {
-  silk();
+  map();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <Shell><App /></Shell>
