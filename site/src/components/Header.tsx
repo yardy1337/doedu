@@ -12,16 +12,10 @@ const NAV = [
   { label: 'Вопросы', to: '#faq' },
 ];
 
-export function Header({ onHome = false, solid = false }: { onHome?: boolean; solid?: boolean }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Header({ onHome = false }: { onHome?: boolean; solid?: boolean }) {
   const { user } = useAccount();
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(scrollY > 16);
-    on();
-    addEventListener('scroll', on, { passive: true });
-    return () => removeEventListener('scroll', on);
-  }, []);
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
@@ -33,10 +27,9 @@ export function Header({ onHome = false, solid = false }: { onHome?: boolean; so
     };
   }, [open]);
   const link = (to: string) => (to.startsWith('#') ? (onHome ? to : href('') + to) : href(to));
-  const bg = solid || scrolled || open;
   const accountLabel = user ? user.name || 'Кабинет' : 'Войти';
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${bg ? 'bg-paper/80 shadow-[0_1px_0_rgba(16,40,36,0.07)] backdrop-blur-xl' : ''}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 ${open ? 'bg-paper' : 'bg-gradient-to-b from-paper from-40% via-paper/75 to-transparent pb-3'}`}>
       <div className="mx-auto flex h-[68px] max-w-page items-center justify-between px-5">
         <Logo />
         <nav aria-label="Разделы" className="hidden items-center gap-7 md:flex">
