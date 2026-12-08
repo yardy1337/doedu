@@ -38,7 +38,7 @@
     ' c=mix(c,WH,on*smoothstep(.012,.009,sd));c=mix(c,big>.5?EM:EM,on*(smoothstep(.015,.012,sd)-smoothstep(.009+big*.0,.007,sd)*(1.-big)));}',
     'float kd=length(o-uKp);c=mix(c,CL,smoothstep(.009,.006,kd)*RS);c=mix(c,CL,exp(-kd*40.)*.18*RS);',
     // снизу рисунок растворяется в фоне страницы
-    'c=mix(PA,c,smoothstep(0.,.22,gl_FragCoord.y/uR.y));',
+    'c=mix(PA,c,smoothstep(0.,.1,gl_FragCoord.y/uR.y));',
     'gl_FragColor=vec4(c,1.);}'
   ].join('\n');
 
@@ -71,7 +71,7 @@
     var R = null;
     function route() {
       var A = cv.width / Math.max(1, cv.height);
-      var P = A > 1.1 ? [[A * .35, -.12], [A * .37, .05], [A * .43, .11], [A * .46, .24]] : [[A * .1, -.4], [A * .22, -.2], [A * .3, -.08], [A * .36, .2]];
+      var P = A > 1.1 ? [[A * .3, -.36], [A * .33, -.05], [A * .4, .07], [A * .43, .34]] : [[A * .1, -.4], [A * .22, -.2], [A * .3, -.08], [A * .36, .2]];
       var dense = []; quad(P[0], P[1], .35, 40, dense); quad(P[1], P[2], 0, 20, dense); quad(P[2], P[3], -.25, 30, dense); dense.push(P[3]);
       var L = [0], i; for (i = 1; i < dense.length; i++) L.push(L[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
       var T = L[L.length - 1], pts = [], j = 1;
