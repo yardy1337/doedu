@@ -153,11 +153,11 @@ export function Faq() {
 export function Closing() {
   return (
     <section className="px-5 pb-20">
-      <motion.div {...appear} className="relative mx-auto flex min-h-[360px] max-w-page items-center justify-center overflow-hidden rounded-big bg-white/35 text-center ring-1 ring-white/60 backdrop-blur-md">
-        <div className="relative px-6 py-14">
-          <h2 className="mx-auto max-w-[680px] font-head text-[clamp(32px,4.4vw,56px)] font-extrabold leading-[1.05] tracking-[-0.03em] text-night">Куда поедем в этот раз?</h2>
-          <p className="mx-auto mt-4 max-w-[460px] text-[16.5px] text-text">Маршрут из всех видов транспорта — за пару секунд.</p>
-          <a href="#search" className="btn-dark mt-7 h-12 px-6 text-[15.5px]">Найти маршрут <ArrowRight size={17} /></a>
+      <motion.div {...appear} data-galaxy="calm" className="relative mx-auto flex min-h-[380px] max-w-page items-center justify-center overflow-hidden rounded-big bg-[#061210] text-center">
+        <div className="relative z-[2] px-6 py-14">
+          <h2 className="mx-auto max-w-[680px] font-head text-[clamp(32px,4.4vw,56px)] font-extrabold leading-[1.05] tracking-[-0.03em] text-[#FFF7EA] [text-shadow:0_2px_24px_rgba(6,18,16,.8)]">Куда поедем в этот раз?</h2>
+          <p className="mx-auto mt-4 max-w-[460px] text-[16.5px] text-[#D9D2C3] [text-shadow:0_1px_14px_rgba(6,18,16,.95)]">Маршрут из всех видов транспорта — за пару секунд.</p>
+          <a href="#search" className="btn mt-7 h-12 bg-paper px-6 text-[15.5px] text-night hover:bg-white">Найти маршрут <ArrowRight size={17} /></a>
         </div>
       </motion.div>
     </section>

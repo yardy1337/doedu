@@ -69,3 +69,13 @@ body {
 .doc ul.links li a:hover { text-decoration: none; transform: translateY(-1px); box-shadow: 0 0 0 1px #c9bb9e, 0 10px 24px -14px rgba(16,40,36,.25); }
 .doc ul:not(.links) { padding-left: 20px; max-width: 720px; }
 .doc b { color: #102824; }
+
+/* Тёмная шапка страниц направлений с «галактикой» */
+.doc [data-galaxy] h1 { color: #fff7ea; }
+.doc [data-galaxy] p { color: #d9d2c3; }
+.doc [data-galaxy] .facts span { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.18); color: #f6f0e4; }
+.doc [data-galaxy] .cta { background: #f6f0e4; color: #102824; }
+.doc [data-galaxy] .cta:hover { background: #fff; }
+.doc [data-galaxy] a:not(.cta) { color: #f2c98b; }
+[data-galaxy] .glass { background: rgba(246, 240, 228, 0.94); }
+.doc [data-galaxy] h1, .doc [data-galaxy] p { text-shadow: 0 2px 20px rgba(6,18,16,.85); }

@@ -19,7 +19,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g
 const relink = (html) => html.replace(/href="\/(?!\/)/g, `href="${BASE}`);
 
 const mark = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F2C98B"/><stop offset=".5" stop-color="#E8B89A"/><stop offset="1" stop-color="#9CC9B4"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#102824"/><path d="M8.5 21.5 13 13.5l6 5 4.5-8" stroke="url(#dm)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="8.5" cy="21.5" r="2.3" fill="#fff"/><circle cx="23.5" cy="10.5" r="2.3" fill="#CFE3D4"/></svg>`;
-const header = `<header class="absolute inset-x-0 top-0 z-50"><div class="mx-auto flex h-[68px] max-w-page items-center justify-between px-5">
+const header = `<header class="absolute inset-x-0 top-0 z-50 bg-paper/95 backdrop-blur-xl shadow-[0_1px_0_rgba(16,40,36,0.07)]"><div class="mx-auto flex h-[68px] max-w-page items-center justify-between px-5">
 <a href="${BASE}" class="inline-flex items-center gap-2.5" aria-label="Доеду — на главную">${mark}<span class="font-head text-[21px] font-extrabold tracking-[-0.03em] text-night">доеду</span></a>
 <nav aria-label="Разделы" class="flex items-center gap-2"><a href="${BASE}routes/" class="hidden px-3 text-[15px] font-medium text-text hover:text-night sm:inline">Направления</a><a href="${BASE}#search" class="btn-dark h-10 px-4 text-[14px]">Найти маршрут</a></nav></div></header>`;
 const footer = `<footer class="border-t border-rule bg-paper/80 backdrop-blur-md pb-10 pt-12"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 px-5 text-[14px]">
@@ -35,10 +35,10 @@ function page({ title, description, path, head, body, index = true }) {
 <meta property="og:title" content="${esc(title)}">${canon}<meta property="og:image" content="${SITE}/og.png"><meta property="og:locale" content="ru_RU">
 <link rel="icon" type="image/svg+xml" href="${BASE}favicon.svg"><link rel="stylesheet" href="${BASE}assets/${css}"></head>
 <body>${header}
-<main class="doc"><section class="relative overflow-hidden pb-20 pt-[120px]"><div class="relative mx-auto max-w-page px-5">${head}</div>
+<main class="doc"><section data-galaxy class="relative overflow-hidden bg-[#061210] pb-20 pt-[120px]"><svg aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[48px] w-full" viewBox="0 0 1440 110" preserveAspectRatio="none"><path d="M0 110 L0 70 Q 720 -20 1440 70 L1440 110 Z" fill="#F6F0E4"/></svg><div class="relative z-[2] mx-auto max-w-page px-5">${head}</div>
 </section>
 <div class="mx-auto max-w-page px-5 pb-20 pt-4">${body}</div></main>
-${footer}<script src="${BASE}silk.js" defer></script></body></html>`;
+${footer}<script src="${BASE}galaxy.js" defer></script></body></html>`;
 }
 
 function write(rel, html) {
