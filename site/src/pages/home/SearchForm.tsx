@@ -39,11 +39,11 @@ export function SearchForm({ value: v, onChange, onSubmit, busy }: Props) {
           <ArrowLeftRight size={17} />
         </button>
         <CityField label="Куда" value={v.to} error={errs.to} onChange={(to, toCode) => onChange({ ...v, to, toCode })} />
-        <div className="relative">
+        <div className="relative min-w-0">
           <label htmlFor="date" className="absolute left-11 top-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-dim">Когда</label>
           <CalendarDays size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dim" />
           <input id="date" type="date" min={today()} value={v.date} onChange={(e) => onChange({ ...v, date: e.target.value })}
-            className="h-[64px] w-full rounded-xl2 border border-rule bg-card pl-11 pr-3 pt-4 text-[16px] font-semibold text-night outline-none focus:border-sky focus:ring-4 focus:ring-sky/15" />
+            className="date-input h-[64px] w-full rounded-xl2 border border-rule bg-card pl-11 pr-3 pt-4 text-[16px] font-semibold text-night outline-none focus:border-sky focus:ring-4 focus:ring-sky/15" />
           {errs.date && <p className="mt-1 text-[12.5px] font-medium text-stop">{errs.date}</p>}
         </div>
         <button type="submit" disabled={busy} className="btn-dark h-[64px] px-7 text-[16px]">

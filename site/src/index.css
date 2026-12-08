@@ -15,6 +15,11 @@ body {
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 :focus-visible { outline: 3px solid rgba(15, 92, 78, 0.45); outline-offset: 2px; border-radius: 6px; }
 
+/* iOS Safari: нативное поле даты шире контейнера и центрирует текст */
+.date-input { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; text-align: left; }
+.date-input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.date-input::-webkit-datetime-edit { padding: 0; }
+
 @layer components {
   .glass {
     background: rgba(255, 255, 255, 0.74);
