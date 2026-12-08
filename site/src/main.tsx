@@ -5,12 +5,14 @@ import { StrictMode, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Shell } from './components/Shell';
 
-// Рисунок рельефа в шапке главной (public/map.js)
+// Фон: светлая карта в шапке главной (public/map.js) и ночная карта всей страницы в тёмной теме (public/night.js)
 function map() {
-  const s = document.createElement('script');
-  s.src = `${import.meta.env.BASE_URL}map.js`;
-  s.defer = true;
-  document.head.append(s);
+  for (const f of ['map.js', 'night.js']) {
+    const s = document.createElement('script');
+    s.src = `${import.meta.env.BASE_URL}${f}`;
+    s.defer = true;
+    document.head.append(s);
+  }
 }
 
 export function mount(App: ComponentType) {

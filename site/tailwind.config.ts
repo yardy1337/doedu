@@ -2,6 +2,7 @@ import type { Config } from 'tailwindcss';
 
 // Палитра «рассвет над дорогой»: тёплый молочный фон, чернильный текст, один акцент — «ночное небо».
 export default {
+  darkMode: 'class',
   content: ['./index.html', './account/index.html', './admin/index.html', './src/**/*.{ts,tsx}', './scripts/**/*.mjs'],
   theme: {
     extend: {

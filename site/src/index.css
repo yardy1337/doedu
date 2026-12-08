@@ -6,9 +6,14 @@
 :root { --c-paper: 247 245 239; --c-card: 255 255 255; --c-clay: 193 98 47; --c-clay-soft: 246 226 211; --c-haze: 238 234 224; --c-rule: 226 220 205; --c-night: 19 35 31; --c-text: 58 71 67; --c-dim: 102 113 108; --c-sky: 15 92 78; --c-sky-soft: 225 237 229; --c-go: 63 122 42; --c-go-soft: 232 240 216; --c-warn: 166 104 0; --c-warn-soft: 255 243 214; --c-stop: 200 50 58; --c-stop-soft: 253 235 236; --c-peach: 242 201 139; --c-rose: 232 184 154; --c-lavender: 156 201 180; --c-ice: 183 217 208; --c-mint: 207 227 212; --c-sand: 242 221 176; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* Тёмная тема «Северное сияние» (/new6/): включается классом html.dark (public/theme.js) */
+html.dark { color-scheme: dark; --c-paper: 11 19 38; --c-card: 18 28 53; --c-clay: 242 160 106; --c-clay-soft: 58 38 32; --c-haze: 24 35 63; --c-rule: 38 50 79; --c-night: 241 246 255; --c-text: 198 208 227; --c-dim: 140 153 181; --c-sky: 111 224 180; --c-sky-soft: 18 58 58; --c-go: 123 216 143; --c-go-soft: 23 53 39; --c-warn: 242 184 75; --c-warn-soft: 58 46 18; --c-stop: 255 122 122; --c-stop-soft: 58 26 36; --c-peach: 242 201 139; --c-rose: 229 139 166; --c-lavender: 155 107 224; --c-ice: 127 182 255; --c-mint: 111 224 180; --c-sand: 30 138 122; }
+/* цвета логотипа */
+:root { --logo-a: #F2C98B; --logo-b: #E8B89A; --logo-c: #9CC9B4; --logo-bg: #102824; --logo-dot: #CFE3D4; }
+html.dark { --logo-a: #6FE0B4; --logo-b: #1E8A7A; --logo-c: #9B6BE0; --logo-bg: #123350; --logo-dot: #DDFFF2; }
 body {
-  background: #f7f5ef;
-  color: #3a4743;
+  background: rgb(var(--c-paper));
+  color: rgb(var(--c-text));
   font-family: 'Inter Variable', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -17,6 +22,8 @@ body {
 [id] { scroll-margin-top: 84px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 :focus-visible { outline: 3px solid rgba(15, 92, 78, 0.45); outline-offset: 2px; border-radius: 6px; }
+.dark ::selection { background: rgba(111, 224, 180, 0.35); }
+.dark :focus-visible { outline-color: rgba(111, 224, 180, 0.6); }
 
 /* iOS Safari: нативное поле даты шире контейнера и центрирует текст */
 .date-input { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; text-align: left; }
@@ -32,7 +39,13 @@ body {
     box-shadow: 0 0 0 1px rgba(16, 40, 36, 0.05), 0 2px 6px rgba(16, 40, 36, 0.06), 0 26px 56px -20px rgba(16, 60, 50, 0.22);
   }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition disabled:cursor-not-allowed disabled:opacity-60; }
+  .dark .glass {
+    background: rgba(18, 28, 53, 0.74);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 6px rgba(0,0,0,.3), 0 26px 56px -20px rgba(0,0,0,.6);
+  }
   .btn-dark { @apply btn bg-sky text-white hover:bg-[#0B4A3F]; }
+  .dark .btn-dark { @apply text-paper hover:bg-sky hover:brightness-110; }
   .btn-line { @apply btn border border-rule bg-card text-night hover:border-night; }
   .field { @apply h-12 w-full rounded-xl2 border border-rule bg-card px-4 text-[15px] text-night outline-none transition placeholder:text-dim focus:border-sky focus:ring-4 focus:ring-sky/15; }
   .label { @apply mb-1.5 block text-[13px] font-semibold text-night; }
@@ -44,6 +57,7 @@ body {
 @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
+.dark .skeleton { background-image: linear-gradient(90deg, #18233f 0, #22304f 120px, #18233f 240px); }
 .skeleton {
   background: linear-gradient(90deg, #ece3d1 0, #f8f2e6 120px, #ece3d1 240px);
   background-size: 800px 100%;
@@ -73,5 +87,17 @@ body {
 .doc ul:not(.links) { padding-left: 20px; max-width: 720px; }
 .doc b { color: #102824; }
 
-/* Рисунок рельефа (public/map.js): холст лежит под содержимым блока */
+/* тёмная тема статических страниц */
+.dark .doc { color: #c6d0e3; }
+.dark .doc h1, .dark .doc h2, .dark .doc b { color: #f1f6ff; }
+.dark .doc .facts span { background: rgba(18,28,53,.7); border-color: rgba(255,255,255,.1); color: #f1f6ff; }
+.dark .doc .cta { background: #6fe0b4; color: #0b1326; }
+.dark .doc .cta:hover { background: #8ff0c8; }
+.dark .doc a:not(.cta) { color: #6fe0b4; }
+.dark .doc ul.links li a { background: #121c35; box-shadow: 0 0 0 1px #26324f; color: #f1f6ff; }
+.dark .doc ul.links li a:hover { box-shadow: 0 0 0 1px #6fe0b4, 0 10px 24px -14px rgba(0,0,0,.5); }
+
+/* Рисунок рельефа (public/map.js): холст лежит под содержимым блока; в тёмной теме — общий ночной фон (public/night.js) */
 [data-map] > :not(canvas) { position: relative; z-index: 1; }
+.dark [data-map] > canvas { display: none !important; }
+html:not(.dark) #night-bg { display: none !important; }

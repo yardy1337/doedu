@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, UserRound, X } from 'lucide-react';
+import { Menu, Moon, Sun, UserRound, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { href } from '../lib/paths';
 import { useAccount } from '../lib/account';
@@ -38,6 +38,11 @@ export function Header({ onHome = false }: { onHome?: boolean; solid?: boolean }
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <button type="button" data-theme-toggle aria-label="Сменить тему: светлая или тёмная" title="Светлая / тёмная тема"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-card text-night ring-1 ring-rule transition hover:ring-night/40">
+            <Moon size={17} className="dark:hidden" />
+            <Sun size={17} className="hidden dark:block" />
+          </button>
           <a href={href('account/')} className="btn-dark hidden h-10 max-w-[200px] px-4 text-[14px] sm:inline-flex">
             <UserRound size={16} className="shrink-0" />
             <span className="truncate">{accountLabel}</span>

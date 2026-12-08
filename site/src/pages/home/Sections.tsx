@@ -153,7 +153,7 @@ export function Faq() {
 export function Closing() {
   return (
     <section className="px-5 pb-20">
-      <motion.div {...appear} className="relative mx-auto flex min-h-[360px] max-w-page items-center justify-center overflow-hidden rounded-big bg-card text-center shadow-soft ring-1 ring-rule">
+      <motion.div {...appear} className="relative mx-auto flex min-h-[360px] max-w-page items-center justify-center overflow-hidden rounded-big bg-card text-center shadow-soft ring-1 ring-rule dark:bg-card/40 dark:shadow-none dark:backdrop-blur-md">
         <div className="relative px-6 py-14">
           <h2 className="mx-auto max-w-[680px] font-head text-[clamp(32px,4.4vw,56px)] font-extrabold leading-[1.05] tracking-[-0.03em] text-night">Куда поедем в этот раз?</h2>
           <p className="mx-auto mt-4 max-w-[460px] text-[16.5px] text-text">Маршрут из всех видов транспорта — за пару секунд.</p>

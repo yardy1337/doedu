@@ -72,7 +72,7 @@ export default function App() {
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }}
               className="mt-5 max-w-[860px] font-head text-[clamp(40px,6.4vw,82px)] font-extrabold leading-[1.0] tracking-[-0.04em] text-night">
-              Доедем туда, куда <span className="text-sky">не летают напрямую.</span>
+              Доедем туда, куда <span className="text-sky dark:text-[#8FF0C8]">не летают напрямую.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.16 }}
               className="mt-5 max-w-[580px] text-[18px] leading-relaxed text-text">
