@@ -29,7 +29,7 @@ export function Header({ onHome = false }: { onHome?: boolean; solid?: boolean }
   const link = (to: string) => (to.startsWith('#') ? (onHome ? to : href('') + to) : href(to));
   const accountLabel = user ? user.name || 'Кабинет' : 'Войти';
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 ${open ? 'bg-paper' : 'bg-gradient-to-b from-paper from-40% via-paper/75 to-transparent pb-3'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 ${open ? 'bg-paper' : 'bg-paper/95 shadow-[0_1px_0_rgba(16,40,36,0.07)] backdrop-blur-xl'}`}>
       <div className="mx-auto flex h-[68px] max-w-page items-center justify-between px-5">
         <Logo />
         <nav aria-label="Разделы" className="hidden items-center gap-7 md:flex">

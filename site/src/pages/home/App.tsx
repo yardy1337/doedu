@@ -64,18 +64,19 @@ export default function App() {
     <>
       <Header onHome />
       <main>
-        <section id="search" data-map="live" className="relative overflow-hidden pb-24 pt-[112px] md:pb-32 md:pt-[148px]">
+        <section id="search" data-map="live" className="relative overflow-hidden bg-[#0B1326] pb-24 pt-[112px] md:pb-32 md:pt-[148px]">
+          <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[56px] w-full md:h-[110px]" viewBox="0 0 1440 110" preserveAspectRatio="none"><path d="M0 110 L0 70 Q 720 -20 1440 70 L1440 110 Z" fill="#F7F5EF" /></svg>
           <div className="relative mx-auto max-w-page px-5">
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 rounded-full bg-card/60 px-3.5 py-1.5 text-[13px] font-semibold text-night ring-1 ring-rule backdrop-blur">
+              className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-[#F1F6FF] ring-1 ring-white/15 backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-go" />Самолёт · поезд · автобус · попутка
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }}
-              className="mt-5 max-w-[860px] font-head text-[clamp(40px,6.4vw,82px)] font-extrabold leading-[1.0] tracking-[-0.04em] text-night">
-              Доедем туда, куда <span className="text-sky">не летают напрямую.</span>
+              className="mt-5 max-w-[860px] font-head text-[clamp(40px,6.4vw,82px)] font-extrabold leading-[1.0] tracking-[-0.04em] text-[#F1F6FF] [text-shadow:0_2px_24px_rgba(11,19,38,.7)]">
+              Доедем туда, куда <span className="text-[#8FF0C8]">не летают напрямую.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.16 }}
-              className="mt-5 max-w-[580px] text-[18px] leading-relaxed text-text">
+              className="mt-5 max-w-[580px] text-[18px] leading-relaxed text-[#C6D0E3] [text-shadow:0_1px_14px_rgba(11,19,38,.9)]">
               Собираем путь между городами России из самолётов, поездов, автобусов и попуток — с пересадками, если прямого рейса нет. Бесплатно и без регистрации.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.24 }} className="mt-9">

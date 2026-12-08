@@ -74,4 +74,12 @@ body {
 .doc b { color: #102824; }
 
 /* Рисунок рельефа (public/map.js): холст лежит под содержимым блока */
-[data-map] > :not(canvas) { position: relative; z-index: 1; }
+[data-map] > :not(canvas):not(svg) { position: relative; z-index: 2; }
+/* шапка страниц направлений на тёмной карте */
+.doc [data-map] h1 { color: #f1f6ff; text-shadow: 0 2px 24px rgba(11,19,38,.7); }
+.doc [data-map] p { color: #c6d0e3; }
+.doc [data-map] .facts span { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #f1f6ff; }
+.doc [data-map] .cta { background: #6fe0b4; color: #0b1326; }
+.doc [data-map] .cta:hover { background: #8ff0c8; }
+.doc [data-map] a:not(.cta) { color: #8ff0c8; }
+[data-map] .glass { background: rgba(255, 255, 255, 0.95); }
