@@ -17,26 +17,33 @@
     'vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}',
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+1.),u.x),u.y);}',
     'float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}',
-    'const vec3 PA=vec3(.969,.961,.937),BAND=vec3(.937,.925,.89),EM=vec3(.059,.361,.306),MINT=vec3(.62,.79,.71),WH=vec3(1.),CL=vec3(.757,.384,.184);',
+    'const vec3 PA=vec3(.969,.961,.937),BAND=vec3(.925,.937,.902),EM=vec3(.059,.361,.306),GL=vec3(.247,.749,.584),MINT=vec3(.435,.878,.706),PALE=vec3(.886,.945,.910),WH=vec3(1.);',
     // ближайшая точка маршрута: расстояние и пройденный путь
     'vec2 RT(vec2 o){float bd=1e9,bs=0.,acc=0.;for(int i=0;i<47;i++){vec2 a=uC[i],b=uC[i+1];vec2 ab=b-a;float l=length(ab)+1e-6;float t=clamp(dot(o-a,ab)/(l*l),0.,1.);float d=length(o-a-ab*t);if(d<bd){bd=d;bs=acc+t*l;}acc+=l;}return vec2(bd,bs);}',
     'void main(){vec2 o=(gl_FragCoord.xy-.5*uR)/uR.y;float A=uR.x/uR.y;float px=1./uR.y;vec2 p=o+uM*.015;',
     'float side=A<1.1?.5:mix(.35,1.,smoothstep(-.6,.45,o.x+(A-1.6)*.3));',
-    // рельеф — бледные горизонтали
+    'float RS=A<1.1?.45:1.;vec2 r=RT(o);float d=r.x,s=r.y;float vis=step(s,uD*uL)*RS;',
+    // фон: тёплый песок, у маршрута — мягкий мятный отсвет
+    'vec3 c=mix(PA,PALE,exp(-d*3.5)*.75*RS*smoothstep(0.,.4,uD));',
+    // рельеф — зеленоватые полосы и тонкие горизонтали
     'float hh=fbm(p*1.5+7.);float v=hh*15.;float fl=abs(fract(v)-.5);',
-    'vec3 c=mix(PA,BAND,step(.5,fract(v*.2))*.45*side);c=mix(c,EM,smoothstep(.05,0.,fl)*.08*side);',
-    // города — изумрудные точки, гуще в «агломерациях»
+    'c=mix(c,BAND,step(.5,fract(v*.2))*.5*side);c=mix(c,EM,smoothstep(.05,0.,fl)*.1*side);',
+    // города — изумрудные точки с мятным ореолом, гуще в «агломерациях»
     'float dens=smoothstep(.42,.78,fbm(p*2.3+3.));',
     'vec2 g=p*60.;vec2 id=floor(g);vec2 fr=fract(g)-.5;float rr=h(id);',
-    'if(rr>.975-.45*dens){vec2 off=(h2(id)-.5)*.6;float dl=length(fr-off)/60.;float r0=(rr>.993?2.6:1.5)*px;c=mix(c,rr>.993?EM:MINT*.85+EM*.15,smoothstep(r0,r0*.4,dl)*side*(.55+.45*dens));}',
-    // маршрут: прорисовка, пунктир, точка со следом
-    'float RS=A<1.1?.45:1.;vec2 r=RT(o);float d=r.x,s=r.y;float vis=step(s,uD*uL)*RS;',
+    'if(rr>.988-.3*dens){vec2 off=(h2(id)-.5)*.6;float dl=length(fr-off)/60.;bool big=rr>.993;float r0=(big?2.8:1.6)*px;float tw=.8+.2*sin(uT*1.2+rr*40.);',
+    ' c=mix(c,MINT,exp(-dl/(r0*(big?2.4:1.4)))*(big?.5:.3)*side*tw);c=mix(c,big?EM:GL,smoothstep(r0,r0*.4,dl)*side*(big?.85:.5)*(.6+.4*dens));}',
+    // маршрут: мятное свечение, изумрудная линия, бегущий светлый пунктир
     'float dash=step(.4,fract(s*26.-uT*.35));',
-    'c=mix(c,EM,smoothstep(2.*px,.6*px,d)*vis*(.35+.65*dash));',
-    'float tail=exp(-max(uK-s,0.)*3.)*step(s,uK)*RS;c=mix(c,EM,smoothstep(3.*px,px,d)*tail);',
+    'c=mix(c,MINT,exp(-d*42.)*.42*vis);c=mix(c,GL,exp(-d*150.)*.5*vis);',
+    'c=mix(c,EM,smoothstep(2.6*px,1.*px,d)*vis);c=mix(c,MINT*.6+WH*.4,smoothstep(1.2*px,.2*px,d)*vis*dash*.9);',
+    // светящийся след за кометой
+    'float tail=exp(-max(uK-s,0.)*2.5)*step(s,uK)*RS;c=mix(c,GL,exp(-d*90.)*tail*.7);c=mix(c,WH,smoothstep(1.4*px,0.,d)*tail*.8);',
     'for(int i=0;i<4;i++){float on=step(uSs[i],uD*uL+.001)*RS;float sd=length(o-uS4[i]);float big=(i==0||i==3)?1.:0.;',
-    ' c=mix(c,WH,on*smoothstep(.012,.009,sd));c=mix(c,big>.5?EM:EM,on*(smoothstep(.015,.012,sd)-smoothstep(.009+big*.0,.007,sd)*(1.-big)));}',
-    'float kd=length(o-uKp);c=mix(c,CL,smoothstep(.009,.006,kd)*RS);c=mix(c,CL,exp(-kd*40.)*.18*RS);',
+    ' c=mix(c,MINT,exp(-sd*38.)*.5*on);c=mix(c,WH,on*smoothstep(.013+big*.003,.010+big*.003,sd));',
+    ' c=mix(c,EM,on*(smoothstep(.016+big*.003,.013+big*.003,sd)-smoothstep(.010+big*.003,.008+big*.003,sd)));c=mix(c,EM,on*big*smoothstep(.007,.005,sd));}',
+    // комета: изумрудное ядро, белый центр, мятный ореол
+    'float kd=length(o-uKp);c=mix(c,MINT,exp(-kd*16.)*.55*RS);c=mix(c,GL,exp(-kd*55.)*.85*RS);c=mix(c,EM,smoothstep(.011,.008,kd)*RS);c=mix(c,WH,smoothstep(.005,.002,kd)*RS);',
     // снизу рисунок растворяется в фоне страницы
     'c=mix(PA,c,smoothstep(0.,.1,gl_FragCoord.y/uR.y));',
     'gl_FragColor=vec4(c,1.);}'
