@@ -1,26 +1,9 @@
 // ═════════════════════════════════════════════════════════════════════════════
-// doedu-api — серверная прослойка доеду на Cloudflare Workers.
-//
-// Зачем: браузер не может обращаться к API Яндекс Расписаний и Travelpayouts напрямую
-// (нет CORS), а ключи нельзя показывать в коде сайта. Worker хранит ключи в секретах,
-// собирает ответ из двух источников и кеширует его.
-//
-// Источники:
-//   • API Яндекс Расписаний — расписание самолётов, поездов, электричек и автобусов
-//     по всей России, включая готовые стыковки разными видами транспорта (transfers=true).
-//   • Travelpayouts (Aviasales Data API) — цены на авиабилеты из кеша поисков Aviasales.
-//     Если цена совпала с конкретным рейсом — она точная, иначе это «от … ₽» по направлению.
-//   • Цены на поезда — партнёрский API Туту.ру через Travelpayouts (tutu.ts), любые города России.
-//   • Цены автобусов и части поездов приходят прямо от Яндекса (tickets_info).
-//   • Свои стыковки через крупные узлы (hubs.ts) — чтобы в выдаче были поезда и автобусы,
-//     а не только самолётные стыковки, которые предлагает Яндекс.
-//
-// Секреты (wrangler secret / панель Cloudflare): YANDEX_KEY, TP_TOKEN. Переменная: TP_MARKER.
-// ═════════════════════════════════════════════════════════════════════════════
+// Поиск по Яндекс Расписаниям. Дополнительные стыковки и оценки рассчитывает Доеду.
 
 import stationsData from '../../data/stations.json';
 import { minConnection, pickHubs } from './hubs';
-import { TUTU_ERID, tutuForTrain, type Fare } from './tutu';
+import type { Fare } from './tutu';
 
 interface Env {
   YANDEX_KEY: string;
@@ -169,51 +152,6 @@ function station(s: YStation | undefined, fallbackCity: string): Station {
 
 const minutesBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 60000);
 
-// ─── Цены на авиабилеты (Travelpayouts) ──────────────────────────────────────
-
-interface TpPrice {
-  airline: string;
-  flight_number: string;
-  origin_airport: string;
-  destination_airport: string;
-  departure_at: string;
-  price: number;
-  link: string;
-  transfers: number;
-}
-
-/** Цены по паре городов (IATA) на дату: только прямые рейсы, по возрастанию цены. */
-async function tpPrices(env: Env, from: string, to: string, date: string): Promise<TpPrice[]> {
-  const key = `tp:${from}:${to}:${date}`;
-  const hit = cache.get(key);
-  if (hit && hit.exp > Date.now()) return JSON.parse(hit.body);
-  const url = new URL('https://api.travelpayouts.com/aviasales/v3/prices_for_dates');
-  url.search = new URLSearchParams({
-    origin: from,
-    destination: to,
-    departure_at: date,
-    one_way: 'true',
-    direct: 'true',
-    currency: 'rub',
-    sorting: 'price',
-    limit: date.length === 7 ? '100' : '30', // за месяц — цены по всем дням
-  }).toString();
-  const headers: Record<string, string> = {};
-  if (env.TP_TOKEN) headers['X-Access-Token'] = env.TP_TOKEN;
-  try {
-    const res = await fetch(url, { headers });
-    if (!res.ok) return [];
-    const data = (await res.json()) as { success?: boolean; data?: TpPrice[] };
-    const list = (data.data ?? []).filter((p) => p.transfers === 0);
-    cache.set(key, { exp: Date.now() + CACHE_TTL_MS, body: JSON.stringify(list) });
-    return list;
-  } catch {
-    return []; // без цены лучше, чем без маршрута
-  }
-}
-
-const ddmm = (date: string) => date.slice(8, 10) + date.slice(5, 7);
-
 // ─── Сборка маршрутов ────────────────────────────────────────────────────────
 
 function tripLeg(l: YLeg, from: Station, to: Station, searchDate: string, id: string): TripLeg | null {
@@ -236,11 +174,11 @@ function tripLeg(l: YLeg, from: Station, to: Station, searchDate: string, id: st
     service: [l.thread.number, subtype].filter(Boolean).join(' · '),
     vehicle: l.thread.vehicle ?? undefined,
     price: rub.length ? Math.min(...rub) : null,
-    priceApprox: false,
+    priceApprox: true,
     // У автобусов от партнёров Яндекса страницы рейса часто нет (uid «empty_…») — ведём на поиск по участку
     buyUrl:
       transportType === 'bus' || l.thread.uid.startsWith('empty')
-        ? `https://rasp.yandex.ru/search/${transportType === 'bus' ? 'bus' : 'train'}/?fromId=${from.code}&toId=${to.code}&when=${date}`
+        ? `https://rasp.yandex.ru/search/${transportType === 'air' ? 'plane' : transportType}/?fromId=${from.code}&toId=${to.code}&when=${date}`
         : `https://rasp.yandex.ru/thread/${encodeURIComponent(l.thread.uid)}/?departure=${date}`,
   };
 }
@@ -333,102 +271,9 @@ function estimateTransit(t: TransitLeg): number {
   return capital ? 70 : 50; // метро или городской автобус
 }
 
-/** Цены на авиабилеты в ближайшие ±3 дня — если на саму дату данных нет. */
-async function tpPricesNear(env: Env, from: string, to: string, date: string): Promise<number | null> {
-  const list = await tpPrices(env, from, to, date.slice(0, 7));
-  const target = Date.parse(date);
-  const near = list.filter((x) => Math.abs(Date.parse(x.departure_at.slice(0, 10)) - target) <= 3 * 86_400_000);
-  return near.length ? Math.min(...near.map((x) => x.price)) : null;
-}
-
-/**
- * Цены для всех сегментов. Порядок источников для каждого вида транспорта —
- * от самого точного к оценке, чтобы ни у одного маршрута не осталось пропуска:
- *   самолёт: цена рейса (Aviasales) → минимум на направлении в эту дату → минимум ±3 дня → оценка;
- *   поезд:   цена поезда (Туту.ру) → минимум среди поездов направления → оценка;
- *   автобус: цена от Яндекса → минимум среди автобусов этого участка → оценка;
- *   переезд между станциями: ориентировочная стоимость городского транспорта.
- */
-async function attachPrices(env: Env, routes: Route[], marker: string) {
+// Только тариф из расписания этого рейса или явно обозначенная оценка.
+function attachPrices(routes: Route[]) {
   const allLegs = routes.flatMap((r) => r.legs);
-  const trips = allLegs.filter((l): l is TripLeg => l.kind === 'trip');
-
-  // ── Самолёты ──
-  const planeLegs = trips
-    .filter((l) => l.transportType === 'air')
-    .map((leg) => ({ leg, fromCity: STATIONS[leg.from.code]?.[2] ?? null, toCity: STATIONS[leg.to.code]?.[2] ?? null }));
-  const pairs = new Map<string, Promise<TpPrice[]>>();
-  for (const p of planeLegs) {
-    if (!p.fromCity || !p.toCity) continue;
-    const date = p.leg.departure.slice(0, 10);
-    const key = `${p.fromCity}-${p.toCity}-${date}`;
-    if (!pairs.has(key)) pairs.set(key, tpPrices(env, p.fromCity, p.toCity, date));
-  }
-  const resolved = new Map<string, TpPrice[]>();
-  await Promise.all([...pairs].map(async ([k, pr]) => resolved.set(k, await pr)));
-
-  await Promise.all(
-    planeLegs.map(async ({ leg, fromCity, toCity }) => {
-      const date = leg.departure.slice(0, 10);
-      if (!fromCity || !toCity) return;
-      leg.buyUrl = `https://www.aviasales.ru/search/${fromCity}${ddmm(date)}${toCity}1?marker=${marker}`;
-      leg.buyLabel = 'Купить на Aviasales';
-      const list = resolved.get(`${fromCity}-${toCity}-${date}`) ?? [];
-      const [airline, number] = leg.service.split(' · ')[0].split(' ');
-      const exact = list.find((x) => x.airline === airline && x.flight_number === number && x.departure_at.slice(0, 10) === date);
-      if (exact) {
-        leg.price = exact.price;
-        leg.priceApprox = false;
-        leg.buyUrl = `https://www.aviasales.ru${exact.link}${exact.link.includes('?') ? '&' : '?'}marker=${marker}`;
-      } else if (leg.price == null && list.length) {
-        leg.price = Math.min(...list.map((x) => x.price));
-        leg.priceApprox = true;
-      } else if (leg.price == null) {
-        const near = await tpPricesNear(env, fromCity, toCity, date);
-        if (near != null) {
-          leg.price = near;
-          leg.priceApprox = true;
-        }
-      }
-    }),
-  );
-
-  // ── Поезда: цены по классам и покупка на Туту.ру ──
-  await Promise.all(
-    trips
-      .filter((l) => l.transportType === 'train' && !/пригородн/i.test(l.service))
-      .map(async (leg) => {
-        const info = await tutuForTrain(leg.from.city, leg.to.city, leg.service.split(' · ')[0], leg.departure.slice(0, 10));
-        if (!info) return;
-        leg.buyUrl = info.url;
-        leg.buyLabel = 'Купить на Туту.ру';
-        leg.adLabel = `Реклама · tutu.ru · erid ${TUTU_ERID}`;
-        if (leg.price != null) return;
-        if (info.fares.length) {
-          leg.fares = info.fares;
-          leg.price = info.fares[0].price;
-          leg.priceApprox = true;
-        } else if (info.pairMin != null) {
-          leg.price = info.pairMin;
-          leg.priceApprox = true;
-        }
-      }),
-  );
-
-  // ── Автобусы без цены: самая низкая цена среди автобусов того же участка ──
-  const busMin = new Map<string, number>();
-  for (const l of trips) {
-    if (l.transportType !== 'bus' || l.price == null) continue;
-    const key = `${l.from.city}>${l.to.city}`;
-    busMin.set(key, Math.min(busMin.get(key) ?? Infinity, l.price));
-  }
-  for (const l of trips) {
-    if (l.transportType === 'bus' && l.price == null && busMin.has(`${l.from.city}>${l.to.city}`)) {
-      l.price = busMin.get(`${l.from.city}>${l.to.city}`)!;
-      l.priceApprox = true;
-    }
-  }
-
   // ── Всё, что осталось без цены, — оценка ──
   for (const l of allLegs) {
     if (l.kind === 'trip' && l.price == null) {
@@ -570,6 +415,28 @@ function mergeRoutes(base: Route[], extra: Route[]): Route[] {
   return [...base, ...[...best.values()].sort((a, b) => a.duration - b.duration).slice(0, 40)];
 }
 
+async function copyrightBanner(env: Env): Promise<string | undefined> {
+  const key = 'rasp-copyright';
+  const hit = cache.get(key);
+  if (hit && hit.exp > Date.now()) return hit.body;
+  try {
+    const response = await fetch('https://api.rasp.yandex-net.ru/v3.0/copyright/?format=json', {
+      headers: { Authorization: env.YANDEX_KEY },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) return;
+    const data = await response.json() as { copyright?: { logo_hm?: string } };
+    const src = data.copyright?.logo_hm?.match(/src=["']([^"']+)["']/i)?.[1];
+    if (!src) return;
+    const url = new URL(src, 'https://rasp.yandex.ru/');
+    if (url.protocol !== 'https:' || !/(^|\.)yandex\.(ru|st|net)$/.test(url.hostname)) return;
+    cache.set(key, { body: url.href, exp: Date.now() + 3600000 });
+    return url.href;
+  } catch {
+    return;
+  }
+}
+
 async function handleSearch(url: URL, env: Env): Promise<{ status: number; body: unknown }> {
   const from = url.searchParams.get('from') ?? '';
   const to = url.searchParams.get('to') ?? '';
@@ -591,7 +458,7 @@ async function handleSearch(url: URL, env: Env): Promise<{ status: number; body:
   // Свои пересадки через крупные города — только если Яндекс сам нашёл мало вариантов
   const extra = direct.length < 5 ? await hubRoutes(env, from, to, date).catch(() => [] as Route[]) : [];
   const routes = mergeRoutes(direct, extra);
-  await attachPrices(env, routes, env.TP_MARKER || '795764');
+  attachPrices(routes);
   const fromTitle = y.search?.from.title ?? '';
   const toTitle = y.search?.to.title ?? '';
   return {
@@ -603,7 +470,8 @@ async function handleSearch(url: URL, env: Env): Promise<{ status: number; body:
         to: { code: to, title: toTitle },
         date,
         source: 'yandex-rasp',
-        fetchedAt: new Date().toISOString(),
+        calculatedAt: new Date().toISOString(),
+        banner: routes.length ? await copyrightBanner(env) : undefined,
         blablacarUrl: `https://www.blablacar.ru/search?fn=${encodeURIComponent(fromTitle)}&tn=${encodeURIComponent(toTitle)}&db=${date}`,
       },
     },
@@ -679,7 +547,7 @@ export default {
     if (url.pathname === '/api/health') {
       // ?pad — ~48 КБ несжимаемых данных: сайт по скорости их загрузки выбирает адрес API,
       // который не замедляют (короткий ответ проходит даже через замедленный канал).
-      if (!url.searchParams.has('pad')) return json({ ok: true, prices: Boolean(env.TP_TOKEN) }, 200, origin);
+      if (!url.searchParams.has('pad')) return json({ ok: true, prices: false }, 200, origin);
       const bytes = new Uint8Array(36000);
       crypto.getRandomValues(bytes);
       let pad = '';

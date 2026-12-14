@@ -24,7 +24,7 @@ const header = `<header class="absolute inset-x-0 top-0 z-50"><div class="mx-aut
 <nav aria-label="Разделы" class="flex items-center gap-2"><button type="button" data-theme-toggle aria-label="Сменить тему: светлая или тёмная" title="Светлая / тёмная тема" class="flex h-10 w-10 items-center justify-center rounded-full bg-card text-night ring-1 ring-rule"><svg class="dark:hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="hidden dark:block" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><a href="${BASE}routes/" class="hidden px-3 text-[15px] font-medium text-text hover:text-night sm:inline">Направления</a><a href="${BASE}#search" class="btn-dark h-10 px-4 text-[14px]">Найти маршрут</a></nav></div></header>`;
 const footer = `<footer class="border-t border-rule bg-paper/80 backdrop-blur-md pb-10 pt-12"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 px-5 text-[14px]">
 <span class="text-dim">© ${new Date().getFullYear()} Доеду — все пути по России</span>
-<nav class="flex flex-wrap gap-5"><a class="text-text hover:text-night" href="${BASE}">Поиск</a><a class="text-text hover:text-night" href="${BASE}routes/">Направления</a><a class="text-text hover:text-night" href="${BASE}account/">Личный кабинет</a><a class="text-text hover:text-night" href="${BASE}privacy/">Конфиденциальность</a></nav></div></footer>`;
+<nav class="flex flex-wrap gap-5"><a class="text-text hover:text-night" href="${BASE}">Поиск</a><a class="text-text hover:text-night" href="${BASE}routes/">Направления</a><a class="text-text hover:text-night" href="${BASE}account/">Личный кабинет</a><a class="text-text hover:text-night" href="${BASE}privacy/">Конфиденциальность</a><a href="${BASE}terms/">Условия использования</a></nav></div></footer>`;
 
 function page({ title, description, path, head, body, index = true }) {
   const robots = NOINDEX || !index ? '<meta name="robots" content="noindex">' : '';
@@ -71,6 +71,22 @@ for (const slug of readdirSync(routesDir)) {
 }
 const list = parse(join(routesDir, 'index.html'));
 write('routes', page({ ...list, path: '/routes/' }));
-const privacy = parse(join(SRC, 'privacy', 'index.html'));
-write('privacy', page({ ...privacy, path: '/privacy/', index: false }));
+const owner = process.env.PUBLIC_OWNER?.trim();
+const address = process.env.PUBLIC_CONTACT_ADDRESS?.trim();
+const email = process.env.PUBLIC_CONTACT_EMAIL?.trim();
+const validEmail = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+function contactDetails() {
+  if (owner && address && validEmail) {
+    return `<p>${esc(owner)}. Адрес для обращений и место нахождения — ${esc(address)}. Электронная почта — ${esc(email)}.</p>`;
+  }
+  if (validEmail && process.env.PUBLIC_SEARCH_ONLY === '1') {
+    return `<p>Для обращений по работе сайта и обработке данных свяжитесь с командой «Доеду» по адресу ${esc(email)}.</p>`;
+  }
+  return '<p role="status">Проект документа. Перед публикацией требуется указать владельца и контакты для обращений.</p>';
+}
+for (const name of ['privacy', 'terms']) {
+  const doc = parse(join(SRC, name, 'index.html'));
+  doc.body = doc.body.replace('<!-- owner -->', contactDetails);
+  write(name, page({ ...doc, path: `/${name}/`, index: false }));
+}
 console.log(`Статические страницы: ${n} направлений + список + политика (css: ${css})`);

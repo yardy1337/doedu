@@ -1,4 +1,4 @@
-// Личный кабинет «Доеду»: регистрация, вход, сессии, избранное, смена пароля, удаление аккаунта.
+// Личный кабинет «Доеду»: вход, сессии, избранное, смена пароля, удаление аккаунта.
 // Работает в функции Yandex Cloud; данные — в YDB Serverless в России (152-ФЗ).
 //
 // Защита на случай кражи базы:
@@ -13,7 +13,7 @@
 
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { handleAdmin, isAdminEmail } from './admin';
-import { handleInternal, notify } from './keys';
+import { handleInternal } from './keys';
 import { Driver, TokenAuthService, TypedData, TypedValues, Types, type TableSession } from 'ydb-sdk';
 
 const SESSION_DAYS_REMEMBER = 90;
@@ -21,7 +21,6 @@ const SESSION_HOURS_SHORT = 12;
 const MAX_FAILS = 8;
 const LOCK_MINUTES = 15;
 const MAX_FAVORITES = 200;
-const MAX_PAYLOAD = 16_000;
 const MIN_PASSWORD = 10;
 // scrypt: N=2^15, r=8 — ~32 МБ памяти и ~0,1 с на проверку
 const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -29,9 +28,7 @@ const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 /** Лимиты на хеш IP: [запросов, окно в минутах]. */
 const LIMITS: Record<string, [number, number]> = {
   admin: [300, 10],
-  stats: [60, 10],
   login: [20, 10],
-  register: [5, 60],
   password: [10, 60],
   write: [120, 10],
 };
@@ -230,42 +227,6 @@ export async function dropSessions(eid: string, exceptTokenHash?: string) {
 }
 
 // ─── Обработчики ────────────────────────────────────────────────────────────
-async function register(body: Record<string, unknown>, ip: string) {
-  await rateLimit('register', ip);
-  const email = normEmail(body.email);
-  const password = checkPassword(body.password, email);
-  if (body.consent !== true) throw new HttpError(400, 'Нужно согласие на обработку персональных данных.');
-  const name = String(body.name ?? '').trim().slice(0, 60);
-  const eid = emailId(email);
-  const hash = await hashPassword(password);
-  const id = randomBytes(9).toString('base64url');
-  const conflict = new HttpError(409, 'Аккаунт с такой почтой уже есть — войдите.');
-  const exists = await q(`DECLARE $eid AS Utf8; SELECT eid FROM users WHERE eid = $eid;`, { $eid: U(eid) });
-  if (exists.length) throw conflict;
-  await q(
-    `DECLARE $eid AS Utf8; DECLARE $id AS Utf8; DECLARE $em AS Utf8; DECLARE $nm AS Utf8?; DECLARE $hash AS Utf8; DECLARE $created AS Timestamp;
-     INSERT INTO users (eid, id, emailenc, nameenc, hash, created, fails) VALUES ($eid, $id, $em, $nm, $hash, $created, 0u);`,
-    {
-      $eid: U(eid),
-      $id: U(id),
-      $em: U(encrypt(email)),
-      $nm: name ? TypedValues.optional(U(encrypt(name))) : TypedValues.optionalNull(Types.UTF8),
-      $hash: U(hash),
-      $created: TS(new Date()),
-    },
-  ).catch((e) => {
-    if (/already exists|PRECONDITION_FAILED|Conflict/i.test(String(e))) throw conflict;
-    throw e;
-  });
-  const session = await createSession(eid, body.remember !== false);
-  // основателю в Telegram — без почты и имени: только факт и общее число
-  const total = await q<{ n: number }>(`SELECT CAST(COUNT(*) AS Uint32) AS n FROM users;`)
-    .then((r) => Number(r[0]?.n ?? 0))
-    .catch(() => 0);
-  await notify('register', `🎉 Доеду: новая регистрация!${total ? ` Всего пользователей: ${total}.` : ''}`);
-  return { status: 201, body: { ...session, user: { id, email, name, created: new Date().toISOString() } } };
-}
-
 async function login(body: Record<string, unknown>, ip: string) {
   await rateLimit('login', ip);
   const email = normEmail(body.email);
@@ -323,15 +284,20 @@ async function listFavorites(user: UserRow) {
     `DECLARE $eid AS Utf8; SELECT fid, payload, created FROM favorites WHERE eid = $eid ORDER BY created DESC LIMIT 200;`,
     { $eid: U(user.eid) },
   );
-  return rows.map((r) => ({ id: r.fid, created: new Date(r.created).toISOString(), ...JSON.parse(r.payload) }));
+  return rows.map((r) => ({ id: r.fid, created: new Date(r.created).toISOString(), route: null, search: JSON.parse(r.payload).search ?? null }));
 }
 
 async function addFavorite(user: UserRow, body: Record<string, unknown>, ip: string) {
   await rateLimit('write', ip);
-  const fid = String(body.id ?? '').slice(0, 200);
-  if (!fid) throw new HttpError(400, 'Нет идентификатора маршрута.');
-  const payload = JSON.stringify({ route: body.route ?? null, search: body.search ?? null });
-  if (payload.length > MAX_PAYLOAD) throw new HttpError(413, 'Маршрут слишком большой.');
+  const fid = String(body.id ?? '');
+  if (!fid || fid.length > 200) throw new HttpError(400, 'Нет идентификатора маршрута.');
+  const search = body.search as Record<string, unknown> | null;
+  const { from, to, date } = search ?? {};
+  const city = (value: unknown) => typeof value === 'string' && value.trim() && value.length <= 100;
+  if (!city(from) || !city(to) || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new HttpError(400, 'Укажите города и дату поездки.');
+  }
+  const payload = JSON.stringify({ search: { from, to, date } });
   const count = await q<{ n: number }>(`DECLARE $eid AS Utf8; SELECT CAST(COUNT(*) AS Uint32) AS n FROM favorites WHERE eid = $eid;`, { $eid: U(user.eid) });
   if (Number(count[0]?.n ?? 0) >= MAX_FAVORITES) throw new HttpError(409, `В избранном может быть до ${MAX_FAVORITES} маршрутов.`);
   await q(
@@ -361,6 +327,7 @@ export async function handleAccount(
   ip: string,
 ): Promise<{ status: number; body: unknown } | null> {
   if (!ACCOUNT_PATH.test(path)) return null;
+  if (path === '/api/auth/register') throw new HttpError(403, 'Регистрация приостановлена.');
   secrets(); // без AUTH_SECRET кабинет не работает
   if (rawBody.length > 32_000) throw new HttpError(413, 'Слишком большой запрос.');
   let body: Record<string, unknown> = {};
@@ -379,7 +346,6 @@ export async function handleAccount(
   // публичные: объявление на сайте и анонимный счётчик поисков; кабинет основателя — /api/admin/*
   const extra = await handleAdmin(method, path, query, body, auth, ip);
   if (extra) return extra;
-  if (method === 'POST' && path === '/api/auth/register') return register(body, ip);
   if (method === 'POST' && path === '/api/auth/login') return login(body, ip);
   if (method === 'POST' && path === '/api/auth/logout') {
     const t = bearer(auth);

@@ -19,7 +19,7 @@ export type Route = {
 };
 export type SearchMeta = {
   from: { code: string; title: string }; to: { code: string; title: string }; date: string;
-  blablacarUrl?: string; notice?: string;
+  calculatedAt?: string; banner?: string; blablacarUrl?: string; notice?: string;
 };
 export type SearchResult = { routes: Route[]; meta: SearchMeta };
 export type SearchQuery = { from: string; to: string; date: string };

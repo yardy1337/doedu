@@ -63,22 +63,8 @@ export async function handler(event: YcEvent, context?: { token?: { access_token
       return res ? reply(res.status, res.body) : reply(404, { error: 'Not found' });
     } catch (e) {
       if (e instanceof HttpError) return reply(e.status, { error: e.message });
-      console.error('account error', e);
-      // Только тип ошибки (например, SchemeError) — без текста и данных: помогает чинить, ничего не раскрывает
-      const code = e instanceof Error ? (e.constructor?.name || e.name || 'Error') : typeof e;
-      // DEBUG_ERRORS=1 в переменных функции — показать текст ошибки (без ключей/токенов). По умолчанию выключено.
-      const detail =
-        process.env.DEBUG_ERRORS === '1'
-          ? String(e instanceof Error ? e.message : e)
-              .replace(/[A-Za-z0-9+/_=-]{24,}/g, '<скрыто>')
-              .slice(0, 300)
-          : undefined;
-      // адрес базы, как его видит функция (не секрет): помогает найти опечатку в YDB_CONNECTION
-      const db =
-        process.env.DEBUG_ERRORS === '1'
-          ? JSON.stringify(process.env.YDB_CONNECTION ?? null) + ' → ' + (process.env.YDB_CONNECTION ?? '').replace(/\s+/g, '')
-          : undefined;
-      return reply(500, { error: `Ошибка сервера (${code}). Попробуйте позже.`, code, detail, db });
+      console.error('account error', e instanceof Error ? e.name : 'unknown');
+      return reply(500, { error: 'Ошибка сервера. Попробуйте позже.' });
     }
   }
   const request = new Request(`https://api.doedu-russia.ru${path}${qs ? `?${qs}` : ''}`, { method: event.httpMethod, headers });

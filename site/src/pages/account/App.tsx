@@ -5,28 +5,24 @@ import { Footer } from '../../components/Footer';
 import { useToast } from '../../components/Toast';
 import { useAccount } from '../../lib/account';
 import * as api from '../../lib/api';
-import { clock, duration, price, shortDate } from '../../lib/format';
+import { shortDate } from '../../lib/format';
 import { href, searchHref } from '../../lib/paths';
 import type { Favorite, User } from '../../lib/types';
 
 const errText = (e: unknown) => (e instanceof api.ApiError ? e.message : 'Что-то пошло не так. Попробуйте позже.');
 
 function Auth({ onDone }: { onDone: (u: User) => void }) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [remember, setRemember] = useState(true);
-  const [consent, setConsent] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (mode === 'register' && !consent) return setError('Отметьте согласие на обработку персональных данных.');
     setBusy(true);
     try {
-      const u = mode === 'login' ? await api.login(email, password, remember) : await api.register(email, password, name, remember, consent);
+      const u = await api.login(email, password, remember);
       onDone((await api.me()) ?? u);
     } catch (er) {
       setError(errText(er));
@@ -36,35 +32,19 @@ function Auth({ onDone }: { onDone: (u: User) => void }) {
   };
   return (
     <div className="mx-auto max-w-[440px]">
-      <h1 className="font-head text-[34px] font-extrabold tracking-[-0.03em] text-night">{mode === 'login' ? 'Вход' : 'Регистрация'}</h1>
-      <p className="mt-2 text-[15px] text-text">Сохраняйте маршруты в избранное и возвращайтесь к ним с любого устройства.</p>
-      <div role="tablist" className="mt-6 grid grid-cols-2 rounded-full bg-haze p-1">
-        {(['login', 'register'] as const).map((m) => (
-          <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => { setMode(m); setError(''); }}
-            className={`h-10 rounded-full text-[14.5px] font-semibold ${mode === m ? 'bg-card text-night shadow-soft' : 'text-dim'}`}>
-            {m === 'login' ? 'Вход' : 'Новый аккаунт'}
-          </button>
-        ))}
-      </div>
+      <h1 className="font-head text-[34px] font-extrabold tracking-[-0.03em] text-night">Вход</h1>
+      <p className="mt-2 text-[15px] text-text">Регистрация приостановлена. Для поиска аккаунт не нужен.</p>
+      <a className="text-sky underline" href={href('privacy/')}>Как обрабатываются данные</a>
       <form onSubmit={submit} className="card mt-4 space-y-4 p-6">
-        {mode === 'register' && (
-          <div><label className="label" htmlFor="name">Как к вам обращаться</label><input id="name" className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} /></div>
-        )}
         <div><label className="label" htmlFor="email">Почта</label><input id="email" type="email" required className="field" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
         <div>
           <label className="label" htmlFor="pw">Пароль</label>
-          <input id="pw" type="password" required minLength={mode === 'register' ? 10 : 1} className="field" value={password} onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'register' ? 'Минимум 10 символов' : ''} />
+          <input id="pw" type="password" required minLength={1} className="field" value={password} onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password" />
         </div>
         <label className="flex items-center gap-2.5 text-[14px] text-text"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-[18px] w-[18px] accent-sky" />Запомнить меня на этом устройстве</label>
-        {mode === 'register' && (
-          <label className="flex items-start gap-2.5 text-[14px] text-text">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-sky" />
-            <span>Согласен на обработку персональных данных по <a href={href('privacy/')} target="_blank" className="font-semibold text-sky hover:underline">политике конфиденциальности</a></span>
-          </label>
-        )}
         {error && <p role="alert" className="rounded-xl bg-stop-soft px-3 py-2.5 text-[14px] text-stop">{error}</p>}
-        <button type="submit" disabled={busy} className="btn-dark h-12 w-full text-[15.5px]">{busy ? 'Секунду…' : mode === 'login' ? 'Войти' : 'Создать аккаунт'}</button>
+        <button type="submit" disabled={busy} className="btn-dark h-12 w-full text-[15.5px]">{busy ? 'Секунду…' : 'Войти'}</button>
       </form>
     </div>
   );
@@ -80,16 +60,12 @@ function Panel({ title, icon, children }: { title: string; icon: ReactNode; chil
 }
 
 function FavItem({ f, onRemove }: { f: Favorite; onRemove: () => void }) {
-  const r = f.route, s = f.search;
+  const s = f.search;
   return (
     <li className="flex flex-wrap items-center gap-3 border-t border-rule py-4 first:border-t-0 first:pt-0">
       <div className="min-w-0 flex-1">
         <p className="font-head text-[16.5px] font-bold text-night">{s ? `${s.from} → ${s.to}` : 'Маршрут'}</p>
-        {r && (
-          <p className="num text-[13.5px] text-dim">
-            {shortDate(r.departure)}, {clock(r.departure)} → {clock(r.arrival)} · {duration(r.duration)} · {price(r.price, r.priceStatus)}
-          </p>
-        )}
+        {s && <p className="text-sm text-dim">{shortDate(s.date)}</p>}
       </div>
       {s && <a href={searchHref(s.from, s.to, s.date)} className="btn-line h-9 px-3.5 text-[13px]">Открыть поиск <ArrowRight size={14} /></a>}
       <button type="button" onClick={onRemove} aria-label="Убрать из избранного" className="flex h-9 w-9 items-center justify-center rounded-full text-dim ring-1 ring-rule hover:text-stop"><Trash2 size={15} /></button>
@@ -129,7 +105,7 @@ function Profile({ user }: { user: User }) {
         </div>
       </div>
 
-      <Panel title={`Избранные маршруты · ${favorites.length}`} icon={<Heart size={18} className="text-clay" />}>
+      <Panel title={`Сохранённые поиски · ${favorites.length}`} icon={<Heart size={18} className="text-clay" />}>
         {favorites.length === 0 ? (
           <p className="text-[14.5px] text-text">Пока пусто. Нажмите ♡ на карточке маршрута в <a href={href('')} className="font-semibold text-sky hover:underline">поиске</a>, чтобы сохранить его здесь.</p>
         ) : (

@@ -116,7 +116,7 @@ export function Results({ data, search }: { data: SearchResult; search: SearchQu
           <div>
             <h2 className="font-head text-[24px] font-extrabold tracking-[-0.02em] text-night">{data.meta.from.title} → {data.meta.to.title}</h2>
             <p className="text-[13.5px] text-dim">
-              {visible.length} из {routes.length} {plural(routes.length, 'варианта', 'вариантов', 'вариантов')} · расписание: Яндекс Расписания
+              {visible.length} из {routes.length} {plural(routes.length, 'варианта', 'вариантов', 'вариантов')}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -133,6 +133,19 @@ export function Results({ data, search }: { data: SearchResult; search: SearchQu
           </div>
         </div>
         {showFilters && <div className="card mb-4 p-5 lg:hidden">{filterPanel}</div>}
+        {routes.length > 0 && (
+          <div className="mb-4 space-y-2">
+            <p className="text-sm text-text">
+              {data.meta.calculatedAt && <>Расчёт от {new Date(data.meta.calculatedAt).toLocaleString('ru-RU')}. </>}
+              Расписание может устареть. Цены ориентировочные.
+              Проверьте стоимость, пересадки и наличие мест у продавца.
+            </p>
+            <p>Данные предоставлены сервисом <a className="underline" href="https://rasp.yandex.ru/" rel="noreferrer" target="_blank">Яндекс.Расписания</a></p>
+            {data.meta.banner && <iframe title="Яндекс Расписания" src={data.meta.banner} referrerPolicy="no-referrer"
+              sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+              className="hidden h-[51px] w-[740px] min-[1100px]:block" />}
+          </div>
+        )}
         {data.meta.notice && (
           <p className="mb-4 flex gap-2 rounded-xl2 bg-warn-soft px-4 py-3 text-[14px] text-warn"><AlertCircle size={17} className="mt-0.5 shrink-0" />{data.meta.notice}</p>
         )}

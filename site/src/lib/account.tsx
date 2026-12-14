@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import * as api from './api';
-import type { Favorite, Route, SearchQuery, User } from './types';
+import type { Favorite, SearchQuery, User } from './types';
 
 type Ctx = {
   user: User | null | undefined; // undefined — ещё проверяем
@@ -8,11 +8,11 @@ type Ctx = {
   refresh: () => Promise<void>;
   setUser: (u: User | null) => void;
   isFavorite: (id: string) => boolean;
-  toggleFavorite: (route: Route, search: SearchQuery) => Promise<'added' | 'removed'>;
+  toggleFavorite: (search: SearchQuery) => Promise<'added' | 'removed'>;
 };
 const AccountCtx = createContext<Ctx | null>(null);
 
-export const favId = (r: Route) => r.legs.map((l) => (l.kind === 'trip' ? `${l.transportType}:${l.from.code}>${l.to.code}@${l.departure}` : 't')).join('|');
+export const favId = (search: SearchQuery) => JSON.stringify([search.from, search.to, search.date]);
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -26,15 +26,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
   const isFavorite = (id: string) => favorites.some((f) => f.id === id);
-  const toggleFavorite = async (route: Route, search: SearchQuery) => {
-    const id = favId(route);
+  const toggleFavorite = async (search: SearchQuery) => {
+    const id = favId(search);
     if (isFavorite(id)) {
       await api.removeFavorite(id);
       setFavorites((f) => f.filter((x) => x.id !== id));
       return 'removed' as const;
     }
-    await api.addFavorite(id, route, search);
-    setFavorites((f) => [{ id, created: new Date().toISOString(), route, search }, ...f]);
+    await api.addFavorite(id, search);
+    setFavorites((f) => [{ id, created: new Date().toISOString(), route: null, search }, ...f]);
     return 'added' as const;
   };
   return (

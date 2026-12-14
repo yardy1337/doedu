@@ -1,24 +1,16 @@
 import type { Announcement, Favorite, Route, SearchQuery, SearchResult, User } from './types';
 
-// ─── Серверы поиска ─────────────────────────────────────────────────────────
-// Три одинаковых сервера: два у Cloudflare (быстрее с VPN) и один в Yandex Cloud (быстрее в России без VPN).
-// Перед первым поиском скачиваем с каждого ~48 КБ и берём того, кто ответил первым.
 export const YC = 'https://functions.yandexcloud.net/d4ej6mfpkqf6kqleg5t2';
 type Server = { name: string; label: string; url: (path: string) => string };
-const plain = (base: string, label: string): Server => ({ name: base, label, url: (p) => base + p });
 const yc: Server = {
   name: YC,
-  label: 'Yandex Cloud — Россия без VPN',
+  label: 'Yandex Cloud',
   url: (p) => {
     const [path, qs] = p.split('?');
     return `${YC}?path=${encodeURIComponent(path)}${qs ? `&${qs}` : ''}`;
   },
 };
-export const SERVERS: Server[] = [
-  plain('https://doedu-api.doedu.workers.dev', 'Cloudflare (workers.dev) — для VPN'),
-  plain('https://api.doedu-russia.ru', 'Cloudflare (api.doedu-russia.ru)'),
-  yc,
-];
+export const SERVERS: Server[] = [yc];
 
 async function probe(s: Server): Promise<Server> {
   const ctl = new AbortController();
@@ -32,34 +24,6 @@ async function probe(s: Server): Promise<Server> {
     clearTimeout(timer);
   }
 }
-function firstOk<T>(ps: Promise<T>[]): Promise<T> {
-  return new Promise((ok, fail) => {
-    let n = 0;
-    ps.forEach((p) => p.then(ok, () => ++n === ps.length && fail(new Error('all failed'))));
-  });
-}
-let order: Promise<Server[]> | null = null;
-const ranked = () =>
-  (order ??= firstOk(SERVERS.map(probe))
-    .then((best) => [best, ...SERVERS.filter((s) => s !== best)])
-    .catch(() => SERVERS));
-
-async function searchFetch(path: string, signal?: AbortSignal): Promise<Response> {
-  const list = await ranked();
-  let last: unknown;
-  for (const s of list) {
-    try {
-      const res = await fetch(s.url(path), { signal });
-      if (s !== list[0]) order = Promise.resolve([s, ...list.filter((x) => x !== s)]);
-      return res;
-    } catch (e) {
-      if (signal?.aborted) throw e;
-      last = e;
-    }
-  }
-  throw last;
-}
-
 /** Замер всех серверов из браузера (кабинет основателя). */
 export const pingServers = () =>
   Promise.all(
@@ -83,15 +47,33 @@ export class ApiError extends Error {
 export async function searchRoutes(fromCode: string, toCode: string, date: string, signal?: AbortSignal): Promise<SearchResult> {
   let res: Response;
   try {
-    res = await searchFetch(`/api/search?from=${fromCode}&to=${toCode}&date=${date}`, signal);
+    res = await fetch(yc.url(`/api/search?from=${fromCode}&to=${toCode}&date=${date}`), { signal, referrerPolicy: 'no-referrer' });
   } catch (e) {
     if (signal?.aborted) throw e;
     throw new ApiError('Нет связи с сервером расписаний. Проверьте интернет и попробуйте ещё раз.');
   }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(body.error ?? 'Сервис расписаний временно недоступен. Попробуйте позже.', res.status);
+  const routes: Route[] = body.routes ?? [];
+  // Старые функции и кэш ещё могут присылать партнёрские ссылки и цены других рейсов.
+  if (!body.meta?.calculatedAt) {
+    for (const route of routes) {
+      if (route.price != null) route.priceStatus = 'estimate';
+      for (const leg of route.legs) {
+        if (leg.kind !== 'trip') continue;
+        leg.priceEstimated = leg.price != null;
+        delete leg.fares;
+        delete leg.adLabel;
+        delete leg.buyLabel;
+        const params = new URLSearchParams({
+          fromId: leg.from.code, toId: leg.to.code, when: leg.departure.slice(0, 10),
+        });
+        leg.buyUrl = `https://rasp.yandex.ru/search/?${params}`;
+      }
+    }
+  }
   return {
-    routes: body.routes ?? [],
+    routes,
     meta: { date, ...body.meta, from: body.meta?.from ?? { code: fromCode, title: '' }, to: body.meta?.to ?? { code: toCode, title: '' } },
   };
 }
@@ -121,6 +103,7 @@ export async function call<T = Record<string, unknown>>(method: string, path: st
       method,
       headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { 'X-Auth-Token': token } : {}) },
       body: body ? JSON.stringify(body) : undefined,
+      referrerPolicy: 'no-referrer',
       cache: 'no-store',
       signal: AbortSignal.timeout(15000),
     });
@@ -133,12 +116,6 @@ export async function call<T = Record<string, unknown>>(method: string, path: st
 }
 
 type Session = { token: string; user: User };
-export async function register(email: string, password: string, name: string, remember: boolean, consent: boolean) {
-  setToken(null);
-  const s = await call<Session>('POST', '/api/auth/register', { email, password, name, remember, consent });
-  setToken(s.token, remember);
-  return s.user;
-}
 export async function login(email: string, password: string, remember: boolean) {
   setToken(null);
   const s = await call<Session>('POST', '/api/auth/login', { email, password, remember });
@@ -169,7 +146,6 @@ export async function deleteAccount(password: string) {
   setToken(null);
 }
 export const listFavorites = async () => (await call<{ favorites: Favorite[] }>('GET', '/api/favorites')).favorites;
-export const addFavorite = (id: string, route: Route, search: SearchQuery) => call('POST', '/api/favorites', { id, route, search });
+export const addFavorite = (id: string, search: SearchQuery) => call('POST', '/api/favorites', { id, search });
 export const removeFavorite = (id: string) => call('DELETE', '/api/favorites', undefined, { id });
 export const getAnnouncement = async () => (await call<{ announcement: Announcement | null }>('GET', '/api/announcement')).announcement;
-export const countSearch = (from: string, to: string) => void call('POST', '/api/stats/search', { from, to }).catch(() => {});

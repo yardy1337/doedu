@@ -105,7 +105,7 @@ function UsersTab() {
   const find = async () => {
     if (!q.trim()) return page(0, true);
     try {
-      const r = await call<{ users: U[] }>('GET', '/api/admin/users', undefined, { email: q.trim() });
+      const r = await call<{ users: U[] }>('POST', '/api/admin/users/search', { email: q.trim() });
       setList(r.users);
       setMore(false);
       if (!r.users.length) toast('Пользователь с такой почтой не найден.');

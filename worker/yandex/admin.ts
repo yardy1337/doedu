@@ -4,7 +4,7 @@
 //
 // Публичные пути (без входа):
 //   GET  /api/announcement   — объявление для баннера на сайте
-//   POST /api/stats/search   — анонимный счётчик поисков {from, to} (без данных о человеке)
+//   POST /api/stats/search   — совместимость со старыми клиентами без записи статистики
 
 import { TypedValues } from 'ydb-sdk';
 import { findChats, generateInternalSecret, getKey, listKeys, notifyFlags, putSetting, setKey, testKey } from './keys';
@@ -50,26 +50,6 @@ function series(rows: { d: Date; n: number }[], days: number) {
     const day = iso(dayStart(days - 1 - i));
     return { day, n: map.get(day) ?? 0 };
   });
-}
-
-// ─── Счётчик поисков (анонимный) ────────────────────────────────────────────
-const CITY = /^[\p{L}][\p{L}\s.\-()]{0,58}$/u;
-
-async function countSearch(body: Record<string, unknown>, ip: string) {
-  await rateLimit('stats', ip);
-  const from = String(body.from ?? '').trim();
-  const to = String(body.to ?? '').trim();
-  if (!CITY.test(from) || !CITY.test(to)) throw new HttpError(400, 'Некорректные города.');
-  await q(
-    `DECLARE $d AS Date; DECLARE $k AS Utf8;
-     $cur = (SELECT n FROM stats WHERE day = $d AND metric = "search" AND k = $k);
-     $all = (SELECT n FROM stats WHERE day = $d AND metric = "search" AND k = "*");
-     UPSERT INTO stats (day, metric, k, n) VALUES
-       ($d, "search", $k, COALESCE($cur, 0u) + 1u),
-       ($d, "search", "*", COALESCE($all, 0u) + 1u);`,
-    { $d: D(dayStart()), $k: U(`${from} → ${to}`) },
-  );
-  return { status: 200, body: { ok: true } };
 }
 
 // ─── Объявление на сайте ────────────────────────────────────────────────────
@@ -237,11 +217,16 @@ export async function handleAdmin(
   ip: string,
 ): Promise<{ status: number; body: unknown } | null> {
   if (method === 'GET' && path === '/api/announcement') return { status: 200, body: { announcement: await getAnnouncement() } };
-  if (method === 'POST' && path === '/api/stats/search') return countSearch(body, ip);
+  if (method === 'POST' && path === '/api/stats/search') return { status: 200, body: { ok: true } };
   if (!path.startsWith('/api/admin/')) return null;
   const me = await requireAdmin(auth, ip);
   if (method === 'GET' && path === '/api/admin/stats') return stats();
-  if (method === 'GET' && path === '/api/admin/users') return listUsers(me, query);
+  if (method === 'GET' && path === '/api/admin/users') return listUsers(me, { offset: query.offset });
+  if (method === 'POST' && path === '/api/admin/users/search') {
+    const email = String(body.email ?? '').trim();
+    if (!email) throw new HttpError(400, 'Укажите почту.');
+    return listUsers(me, { email });
+  }
   if (method === 'POST' && path === '/api/admin/users') return userAction(me, body);
   if (method === 'GET' && path === '/api/admin/announcement') return { status: 200, body: { announcement: await getAnnouncement() } };
   if (method === 'POST' && path === '/api/admin/announcement') return setAnnouncement(body);

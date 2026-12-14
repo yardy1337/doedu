@@ -5,7 +5,6 @@ import type { Mode, Route, SearchQuery, TripLeg, TransitLeg } from '../../lib/ty
 import { clock, duration, money, plural, price, shortDate } from '../../lib/format';
 import { favId, useAccount } from '../../lib/account';
 import { useToast } from '../../components/Toast';
-import { href } from '../../lib/paths';
 
 export const MODE: Record<Mode, { label: string; Icon: typeof Plane; tint: string }> = {
   air: { label: 'Самолёт', Icon: Plane, tint: 'bg-sky-soft text-sky' },
@@ -46,9 +45,9 @@ function Trip({ l }: { l: TripLeg }) {
             {l.price != null ? `${l.priceApprox || l.priceEstimated ? '≈ ' : ''}${money(l.price)}` : 'Цена у перевозчика'}
             {l.priceEstimated && <span className="ml-1 text-[11.5px] font-normal text-dim">оценка</span>}
           </span>
-          <a href={l.buyUrl} target="_blank" rel="noopener noreferrer sponsored" onClick={(e) => e.stopPropagation()}
+          <a href={l.buyUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
             className="btn h-9 bg-card px-3.5 text-[13px] text-night ring-1 ring-rule hover:bg-night hover:text-paper">
-            {l.buyLabel ?? (l.transportType === 'air' ? 'Купить на Aviasales' : 'Билеты и расписание')}<ArrowUpRight size={14} />
+            Проверить расписание<ArrowUpRight size={14} />
           </a>
         </div>
         {l.adLabel && <p className="mt-1.5 text-right text-[10.5px] text-dim">{l.adLabel}</p>}
@@ -77,15 +76,10 @@ export function RouteCard({ r, badges, search, delay = 0 }: { r: Route; badges: 
   const toast = useToast();
   const trips = r.legs.filter((l): l is TripLeg => l.kind === 'trip');
   const via = trips.slice(0, -1).map((l) => l.to.city || l.to.title);
-  const fav = isFavorite(favId(r));
+  const fav = isFavorite(favId(search));
   const onFav = async () => {
-    if (!user) {
-      toast('Войдите, чтобы сохранять маршруты');
-      setTimeout(() => (location.href = href('account/')), 900);
-      return;
-    }
     try {
-      toast((await toggleFavorite(r, search)) === 'added' ? 'Маршрут добавлен в избранное' : 'Убрано из избранного');
+      toast((await toggleFavorite(search)) === 'added' ? 'Поиск добавлен в избранное' : 'Убрано из избранного');
     } catch {
       toast('Не получилось. Попробуйте ещё раз.');
     }
@@ -121,10 +115,10 @@ export function RouteCard({ r, badges, search, delay = 0 }: { r: Route; badges: 
           <div className="text-right">
             <p className="num font-head text-[22px] font-extrabold text-night">{price(r.price, r.priceStatus)}</p>
             <p className="text-[11.5px] text-dim">{r.priceStatus === 'exact' ? 'за весь путь' : r.priceStatus === 'none' ? 'цена у перевозчиков' : 'ориентировочно'}</p>
-            <button type="button" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Убрать из избранного' : 'Добавить в избранное'}
+            {user && <button type="button" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Убрать из избранного' : 'Сохранить поиск'}
               className={`mt-2 inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 transition ${fav ? 'bg-rose/25 text-clay ring-rose' : 'bg-card text-dim ring-rule hover:text-night'}`}>
               <Heart size={16} fill={fav ? 'currentColor' : 'none'} />
-            </button>
+            </button>}
           </div>
         </div>
       </div>

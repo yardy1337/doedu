@@ -4,7 +4,7 @@ import { href } from '../lib/paths';
 const COLS = [
   { title: 'Сервис', links: [['Поиск маршрутов', '#search'], ['Как это работает', '#how'], ['Вопросы и ответы', '#faq'], ['Личный кабинет', 'account/']] },
   { title: 'Направления', links: [['Все направления', 'routes/'], ['Москва — Санкт-Петербург', 'routes/moskva-sankt-peterburg/'], ['Москва — Казань', 'routes/moskva-kazan/'], ['Новосибирск — Москва', 'routes/novosibirsk-moskva/']] },
-  { title: 'Документы', links: [['Политика конфиденциальности', 'privacy/']] },
+  { title: 'Документы', links: [['Политика конфиденциальности', 'privacy/'], ['Условия использования', 'terms/']] },
 ];
 
 export function Footer() {
@@ -18,7 +18,7 @@ export function Footer() {
             <p className="mt-4 text-[14.5px] leading-relaxed text-text">
               Поиск маршрутов по России: самолёты, поезда, автобусы и попутки в одной поездке — с пересадками, если прямого рейса нет.
             </p>
-            <p className="mt-4 text-[12.5px] text-dim">Расписания — Яндекс Расписания. Цены авиабилетов — партнёры Travelpayouts.</p>
+            <p className="mt-4">Данные предоставлены сервисом <a className="underline" href="https://rasp.yandex.ru/" rel="noreferrer">Яндекс.Расписания</a></p>
           </div>
           {COLS.map((c) => (
             <nav key={c.title} aria-label={c.title}>

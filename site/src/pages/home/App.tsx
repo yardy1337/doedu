@@ -7,7 +7,7 @@ import { Announcement } from '../../components/Announcement';
 import { SearchForm, type FormValue } from './SearchForm';
 import { Empty, Loading, Results } from './Results';
 import { Closing, Directions, Faq, How, Perks, Trust } from './Sections';
-import { ApiError, countSearch, searchRoutes } from '../../lib/api';
+import { ApiError, searchRoutes } from '../../lib/api';
 import { loadCities, resolveCity } from '../../lib/cities';
 import { today } from '../../lib/format';
 import type { SearchQuery, SearchResult } from '../../lib/types';
@@ -42,7 +42,6 @@ export default function App() {
       data.meta.to.title ||= v.to;
       if (c.signal.aborted) return;
       setState({ kind: 'ok', data, q: { from: v.from, to: v.to, date: v.date } });
-      countSearch(data.meta.from.title, data.meta.to.title);
     } catch (e) {
       if (c.signal.aborted) return;
       setState({ kind: 'error', message: e instanceof ApiError ? e.message : 'Что-то пошло не так. Попробуйте ещё раз.' });
