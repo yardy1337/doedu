@@ -79,6 +79,9 @@ function contactDetails() {
   if (owner && address && validEmail) {
     return `<p>${esc(owner)}. Адрес для обращений и место нахождения — ${esc(address)}. Электронная почта — ${esc(email)}.</p>`;
   }
+  if (process.env.PUBLIC_SEARCH_ONLY === '1' && !email) {
+    return '<p>«Доеду» — проект бесплатного поиска маршрутов. <a href="https://github.com/yardy1337/doedu" rel="noreferrer">Публичный репозиторий проекта</a>. Отдельный адрес для обращений пока не опубликован. Не размещайте персональные данные в открытом доступе.</p>';
+  }
   if (validEmail && process.env.PUBLIC_SEARCH_ONLY === '1') {
     return `<p>Для обращений по работе сайта и обработке данных свяжитесь с командой «Доеду» по адресу ${esc(email)}.</p>`;
   }
